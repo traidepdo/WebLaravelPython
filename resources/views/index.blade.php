@@ -1,4 +1,35 @@
 <x-app-layout>
+    <x-slot:title>LUXE — Thời Trang Tối Giản Cao Cấp | Bộ Sưu Tập Mới Nhất</x-slot:title>
+    <x-slot:description>Khám phá thời trang tối giản cao cấp tại LUXE: Ready-to-Wear, Outerwear, Phụ kiện và các bộ sưu tập theo mùa. Thiết kế tinh tế, chất liệu chọn lọc, giao hàng toàn quốc.</x-slot:description>
+    <x-slot:keywords>LUXE, thời trang cao cấp, thời trang tối giản, bộ sưu tập thời trang, ready-to-wear, outerwear, phụ kiện thời trang</x-slot:keywords>
+    <x-slot:canonical>{{ url('/') }}</x-slot:canonical>
+    <x-slot:ogImage>https://dolong.com.vn/wp-content/uploads/2024/11/HDD_8323-scaled.jpg</x-slot:ogImage>
+    <x-slot:seo>
+        <script type="application/ld+json">
+            {
+                "@context": "https://schema.org",
+                "@graph": [
+                    {
+                        "@type": "Organization",
+                        "name": "{{ config('app.name', 'LUXE') }}",
+                        "url": "{{ url('/') }}",
+                        "logo": "https://dolong.com.vn/wp-content/uploads/2024/11/HDD_8323-scaled.jpg"
+                    },
+                    {
+                        "@type": "WebSite",
+                        "name": "{{ config('app.name', 'LUXE') }}",
+                        "url": "{{ url('/') }}",
+                        "inLanguage": "vi-VN",
+                        "potentialAction": {
+                            "@type": "SearchAction",
+                            "target": "{{ url('/products') }}?search={search_term_string}",
+                            "query-input": "required name=search_term_string"
+                        }
+                    }
+                ]
+            }
+        </script>
+    </x-slot:seo>
     <x-slot:head>
         <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
         <link
