@@ -18,20 +18,20 @@
                     <div class="absolute left-0 top-full pt-2 w-56 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50">
                         <div class="bg-surface-container-lowest border border-outline-variant/30 rounded shadow-lg py-2">
                             @forelse ($navCategories ?? [] as $category)
-                                <a href="{{ url('/search?category=' . $category->slug) }}"
+                                <a href="{{ route('view-products', ['category' => $category->slug]) }}"
                                 class="block px-4 py-2 text-body-sm text-on-surface hover:bg-surface-container-low hover:text-primary transition-colors">
                                     {{ $category->name }}
                                 </a>
                                 @if ($category->children?->isNotEmpty())
                                     @foreach ($category->children as $child)
-                                        <a href="{{ url('/search?category=' . $child->slug) }}"
+                                        <a href="{{ route('view-products', ['category' => $child->slug]) }}"
                                         class="block pl-7 pr-4 py-1.5 text-body-sm text-on-surface-variant hover:bg-surface-container-low hover:text-primary transition-colors">
                                             — {{ $child->name }}
                                         </a>
                                     @endforeach
                                 @endif
                             @empty
-                                <a href="{{ url('/search') }}"
+                                <a href="{{ route('view-products') }}"
                                 class="block px-4 py-2 text-body-sm text-on-surface-variant hover:bg-surface-container-low hover:text-primary transition-colors">
                                     Tất cả sản phẩm
                                 </a>
@@ -40,9 +40,33 @@
                     </div>
                 </div>
 
+                <!-- Bộ sưu tập -->
+                <div class="relative group py-2">
+                    <button type="button"
+                            class="flex items-center gap-1 text-on-surface-variant dark:text-surface-variant hover:text-primary transition-colors text-label-md font-label-md">
+                        <span>Bộ sưu tập</span>
+                        <span class="material-symbols-outlined text-sm transition-transform group-hover:rotate-180">expand_more</span>
+                    </button>
+
+                    <div class="absolute left-0 top-full pt-2 w-56 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50">
+                        <div class="bg-surface-container-lowest border border-outline-variant/30 rounded shadow-lg py-2">
+                            @forelse ($navCollections ?? [] as $collection)
+                                <a href="{{ route('view-products', ['collection' => $collection->slug]) }}"
+                                class="block px-4 py-2 text-body-sm text-on-surface hover:bg-surface-container-low hover:text-primary transition-colors">
+                                    {{ $collection->name }}
+                                </a>
+                            @empty
+                                <span class="block px-4 py-2 text-body-sm text-on-surface-variant">
+                                    Chưa có bộ sưu tập
+                                </span>
+                            @endforelse
+                        </div>
+                    </div>
+                </div>
+
                 <!-- Sản phẩm -->
                 <a class="text-on-surface-variant dark:text-surface-variant hover:text-primary transition-colors text-label-md font-label-md"
-                href="{{ url('/search') }}">Sản phẩm</a>
+                href="{{ route('view-products') }}">Sản phẩm</a>
 
                 <!-- About -->
                 <a class="text-on-surface-variant dark:text-surface-variant hover:text-primary transition-colors text-label-md font-label-md"
@@ -111,8 +135,7 @@
                             <span>Giỏ hàng</span>
                         </a>
 
-                        {{-- Khi nào làm route orders & reviews thì đổi href --}}
-                        <a href="#"
+                        <a href="{{ route('user.orders.index') }}"
                         class="flex items-center gap-2.5 px-4 py-2 text-xs text-on-surface hover:bg-surface-container-low hover:text-primary transition-colors">
                             <span class="material-symbols-outlined text-base">receipt_long</span>
                             <span>Đơn hàng của tôi</span>
@@ -177,10 +200,10 @@
         class="absolute top-full left-0 w-full bg-surface dark:bg-inverse-surface border-b border-outline-variant/20 dark:border-outline-variant/10 shadow-2xl
                origin-top scale-y-0 opacity-0 pointer-events-none transition-all duration-300 ease-out">
         <div class="max-w-4xl mx-auto px-gutter py-space-lg">
-            <form action="{{ url('/search') }}" method="GET"
+            <form id="search-form" action="{{ route('view-products') }}" method="GET"
                 class="relative flex items-center border-b border-outline pb-space-xs">
                 <span class="material-symbols-outlined text-on-surface-variant mr-3">search</span>
-                <input id="search-input" type="text" name="q" value="{{ request('q') }}"
+                <input id="search-input" type="text" name="name" value="{{ request('name', request('q')) }}"
                     placeholder="Search collections, editorial, pieces..." autocomplete="off"
                     class="w-full bg-transparent border-0 focus:ring-0 font-headline-md text-headline-md text-primary dark:text-inverse-primary placeholder:text-on-surface-variant/40 px-0" />
                 <button id="close-search" type="button"
@@ -192,15 +215,15 @@
             <!-- Gợi ý tìm kiếm nhanh chuẩn phong cách LUXE -->
             <div class="mt-space-md flex flex-wrap items-center gap-space-xs">
                 <span class="text-label-sm font-label-sm uppercase text-on-surface-variant mr-2">Trending:</span>
-                <a href="{{ url('/search?q=Autumn') }}"
+                <a href="{{ route('view-products', ['name' => 'Autumn']) }}"
                     class="px-3 py-1 rounded-full bg-surface-container hover:bg-surface-container-high text-body-sm font-body-sm text-on-surface transition-colors">
                     Autumn / Winter 26
                 </a>
-                <a href="{{ url('/search?q=Cashmere') }}"
+                <a href="{{ route('view-products', ['name' => 'Cashmere']) }}"
                     class="px-3 py-1 rounded-full bg-surface-container hover:bg-surface-container-high text-body-sm font-body-sm text-on-surface transition-colors">
                     Cashmere Coats
                 </a>
-                <a href="{{ url('/search?q=Silk') }}"
+                <a href="{{ route('view-products', ['name' => 'Silk']) }}"
                     class="px-3 py-1 rounded-full bg-surface-container hover:bg-surface-container-high text-body-sm font-body-sm text-on-surface transition-colors">
                     Silk Tailoring
                 </a>
@@ -211,3 +234,45 @@
 <div id="search-backdrop"
     class="fixed inset-0 z-40 bg-black/30 backdrop-blur-[1px] opacity-0 pointer-events-none transition-opacity duration-300">
 </div>
+
+<script>
+    (() => {
+        const openBtn = document.getElementById('open-search');
+        const closeBtn = document.getElementById('close-search');
+        const dropdown = document.getElementById('search-dropdown');
+        const backdrop = document.getElementById('search-backdrop');
+        const input = document.getElementById('search-input');
+
+        if (!openBtn || !dropdown || !backdrop) return;
+
+        function openSearch() {
+            dropdown.classList.remove('scale-y-0', 'opacity-0', 'pointer-events-none');
+            dropdown.classList.add('scale-y-100', 'opacity-100');
+            backdrop.classList.remove('opacity-0', 'pointer-events-none');
+            backdrop.classList.add('opacity-100');
+            setTimeout(() => input?.focus(), 100);
+        }
+
+        function closeSearch() {
+            dropdown.classList.add('scale-y-0', 'opacity-0', 'pointer-events-none');
+            dropdown.classList.remove('scale-y-100', 'opacity-100');
+            backdrop.classList.add('opacity-0', 'pointer-events-none');
+            backdrop.classList.remove('opacity-100');
+        }
+
+        openBtn.addEventListener('click', () => {
+            const isClosed = dropdown.classList.contains('pointer-events-none');
+            if (isClosed) {
+                openSearch();
+            } else {
+                closeSearch();
+            }
+        });
+
+        closeBtn?.addEventListener('click', closeSearch);
+        backdrop.addEventListener('click', closeSearch);
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closeSearch();
+        });
+    })();
+</script>

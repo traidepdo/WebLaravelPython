@@ -17,20 +17,34 @@ class CategoiesController extends Controller
             "success" => 'Lấy thành công', 
         ]);
     }
-    public function post(Request $request){
+    public function post(Request $request)
+    {
         $data = $request->validate([
-            "name"=>"required|string|max:255",
-            "image"=> "nullable|string",
-            "parent_id"=> "nullable|exists:categories,id",
-            "is_active"=> "boolean",
+            'name'      => 'required|string|max:255',
+            'slug'      => 'nullable|string|max:255|unique:categories,slug',
+            'image'     => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
+            'parent_id' => 'nullable|exists:categories,id',
+            'is_active' => 'nullable|boolean',
         ]);
-       $data["slug"] =  $data["slug"] ?? Str::slug($data["name"]);
-       $data["is_activate"] = $data["is_activate"] ?? true;
-       Categories::create($data);
-       return response([
-            "success"=> true,
-       ]);
+
+        $data['slug'] = !empty($data['slug'])
+            ? Str::slug($data['slug'])
+            : Str::slug($data['name']);
+
+        $data['is_active'] = $request->boolean('is_active', true);
+
+        if ($request->hasFile('image')) {
+            $data['image'] = $request->file('image')->store('categories', 'public');
+        }
+
+        $category = Categories::create($data);
+
+        return response()->json([
+            'success' => true,
+            'data'    => $category,
+        ], 201);
     }
+
     public function put(Request $request, string $id){
         $data = $request->validate([
             "name"=> "required|string|max:255",

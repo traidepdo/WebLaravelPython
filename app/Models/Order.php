@@ -26,6 +26,9 @@ class Order extends Model
         'tracking_code',
         'customer_note',
         'admin_note',
+        'cancel_reason',
+        'cancel_note',
+        'cancelled_at',
     ];
 
     protected $casts = [
@@ -33,6 +36,7 @@ class Order extends Model
         'shipping_fee' => 'decimal:2',
         'discount_amount' => 'decimal:2',
         'total_amount' => 'decimal:2',
+        'cancelled_at' => 'datetime',
     ];
 
     public function user(): BelongsTo

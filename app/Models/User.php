@@ -57,4 +57,9 @@ class User extends Authenticatable
         return $this->hasMany(UserAddress::class)->orderByDesc('is_default')->latest();
     }
 
+    public function orders(): HasMany
+    {
+        return $this->hasMany(Order::class);
+    }
+
 }

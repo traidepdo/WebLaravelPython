@@ -12,22 +12,30 @@ class ProductController extends Controller
     public function index(Request $request)
     {
         $validated = $request->validate([
-            'name'      => 'nullable|string|max:255',
-            'category'  => 'nullable|string|max:255',   // slug của category
-            'min_price' => 'nullable|numeric|min:0',
-            'max_price' => 'nullable|numeric|min:0',
-            'sort'      => 'nullable|in:newest,price_asc,price_desc,popular',
+            'name'       => 'nullable|string|max:255',
+            'category'   => 'nullable|string|max:255',   // slug của category
+            'brand'      => 'nullable|string|max:255',   // slug hoặc id của brand
+            'collection' => 'nullable|string|max:255',   // slug của collection
+            'size'       => 'nullable|string|max:100',
+            'color'      => 'nullable|string|max:100',
+            'min_price'  => 'nullable|numeric|min:0',
+            'max_price'  => 'nullable|numeric|min:0',
+            'sort'       => 'nullable|in:newest,price_asc,price_desc,popular',
         ]);
 
-        $name     = $validated['name'] ?? '';
-        $category = $validated['category'] ?? '';
-        $minPrice = $validated['min_price'] ?? null;
-        $maxPrice = $validated['max_price'] ?? null;
-        $sort     = $validated['sort'] ?? 'newest';
+        $name       = $validated['name'] ?? '';
+        $category   = $validated['category'] ?? '';
+        $brand      = $validated['brand'] ?? '';
+        $collection = $validated['collection'] ?? '';
+        $size       = $validated['size'] ?? '';
+        $color      = $validated['color'] ?? '';
+        $minPrice   = $validated['min_price'] ?? null;
+        $maxPrice   = $validated['max_price'] ?? null;
+        $sort       = $validated['sort'] ?? 'newest';
 
         $query = Product::query()
             ->with([
-                'category:id,name',
+                'category:id,name,slug',
                 'brand:id,name',
                 'primaryImage',
             ]);
@@ -44,25 +52,56 @@ class ProductController extends Controller
             });
         }
 
-        // Lọc theo khoảng giá (đổi 'price' nếu cột của bạn tên khác)
+        // Lọc theo brand (id hoặc slug)
+        if ($brand !== '') {
+            $query->whereHas('brand', function ($q) use ($brand) {
+                if (ctype_digit($brand)) {
+                    $q->where('id', (int) $brand);
+                } else {
+                    $q->where('slug', $brand);
+                }
+            });
+        }
+
+        // Lọc theo bộ sưu tập (slug)
+        if ($collection !== '') {
+            $query->whereHas('collections', function ($q) use ($collection) {
+                $q->where('slug', $collection);
+            });
+        }
+
+        // Lọc theo size
+        if ($size !== '') {
+            $query->whereHas('variants', function ($q) use ($size) {
+                $q->where('size', $size);
+            });
+        }
+
+        // Lọc theo màu sắc
+        if ($color !== '') {
+            $query->whereHas('variants', function ($q) use ($color) {
+                $q->where('color', $color);
+            });
+        }
+
+        // Lọc theo khoảng giá
         if ($minPrice !== null && $minPrice !== '') {
-            $query->where('price', '>=', $minPrice);
+            $query->where('base_price', '>=', $minPrice);
         }
         if ($maxPrice !== null && $maxPrice !== '') {
-            $query->where('price', '<=', $maxPrice);
+            $query->where('base_price', '<=', $maxPrice);
         }
 
         // Sắp xếp
         switch ($sort) {
             case 'price_asc':
-                $query->orderBy('price', 'asc');
+                $query->orderBy('base_price', 'asc');
                 break;
             case 'price_desc':
-                $query->orderBy('price', 'desc');
+                $query->orderBy('base_price', 'desc');
                 break;
             case 'popular':
-                // Chưa có cột phổ biến, tạm dùng mới nhất
-                $query->orderBy('id', 'desc');
+                $query->orderBy('sold_count', 'desc')->orderBy('id', 'desc');
                 break;
             default: // newest
                 $query->orderBy('id', 'desc');

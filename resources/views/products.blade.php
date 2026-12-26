@@ -107,23 +107,23 @@
         </div>
 
         <!-- Toolbar -->
-        <div class="flex flex-col md:flex-row justify-between items-start md:items-center py-space-sm border-t border-b border-outline-variant/20 mb-space-lg gap-space-sm">
+        <div class="flex flex-col md:flex-row justify-between items-start md:items-center py-space-sm border-t border-b border-outline-variant/20 mb-space-md gap-space-sm">
             <div class="flex items-center gap-space-md">
                 <button type="button" class="flex items-center gap-space-xs font-label-md text-label-md text-primary uppercase tracking-wider hover:opacity-75 transition-opacity" id="filter-toggle">
                     <span class="material-symbols-outlined text-base">tune</span>
-                    <span>Filter (<span id="active-count">0</span> Active)</span>
+                    <span>Bộ lọc (<span id="active-count">0</span>)</span>
                 </button>
                 <span class="text-outline-variant">|</span>
                 <span class="font-body-sm text-on-surface-variant" id="product-count">Loading...</span>
             </div>
             <div class="flex items-center gap-space-sm w-full md:w-auto justify-between md:justify-end">
                 <div id="active-chips" class="flex items-center gap-space-xs overflow-x-auto py-1"></div>
-                <div class="relative">
-                    <select id="sort-select" class="appearance-none bg-transparent font-label-md text-label-md uppercase tracking-wider py-2 pl-3 pr-8 border border-outline-variant/40 focus:border-primary focus:outline-none cursor-pointer">
-                        <option value="newest">Sort by: Newest</option>
-                        <option value="price_asc">Price: Low to High</option>
-                        <option value="price_desc">Price: High to Low</option>
-                        <option value="popular">Most Popular</option>
+                <div class="relative shrink-0">
+                    <select id="sort-select" class="appearance-none bg-surface-container-lowest border border-outline-variant/50 rounded-sm font-label-md text-label-md uppercase tracking-wider py-2 pl-3 pr-8 focus:border-primary focus:outline-none cursor-pointer">
+                        <option value="newest">Mới nhất</option>
+                        <option value="price_asc">Giá tăng dần</option>
+                        <option value="price_desc">Giá giảm dần</option>
+                        <option value="popular">Phổ biến nhất</option>
                     </select>
                     <span class="material-symbols-outlined absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none text-sm">expand_more</span>
                 </div>
@@ -132,54 +132,112 @@
 
         <!-- Sidebar + Grid -->
         <div class="grid grid-cols-1 lg:grid-cols-4 gap-space-lg items-start">
-            <aside class="hidden lg:block space-y-space-md lg:sticky lg:top-28" id="sidebar-filters">
-                <div class="flex justify-between items-center pb-space-xs border-b border-outline-variant/20 lg:hidden">
-                    <h3 class="font-headline-sm text-headline-sm">Filters</h3>
+            <aside class="hidden lg:block lg:sticky lg:top-24 space-y-8 pr-2" id="sidebar-filters">
+                <div class="flex justify-between items-center pb-3 border-b border-outline-variant/20 lg:hidden">
+                    <h3 class="font-headline-sm text-headline-sm">Bộ lọc</h3>
                     <button type="button" class="p-1" id="close-filters"><span class="material-symbols-outlined">close</span></button>
                 </div>
 
+                <!-- Search -->
+                <div class="pb-6 border-b border-outline-variant/25">
+                    <div class="flex items-center justify-between mb-3">
+                        <h4 class="font-label-md text-label-md uppercase tracking-widest text-primary">Tìm kiếm</h4>
+                        <button type="button" data-clear-section="name" class="btn-clear-section hidden text-label-sm uppercase tracking-wider text-on-surface-variant hover:text-error underline underline-offset-4 transition-colors active:scale-95">Xoá</button>
+                    </div>
+                    <div class="relative flex items-center">
+                        <span class="material-symbols-outlined absolute left-3 text-on-surface-variant text-base pointer-events-none">search</span>
+                        <input id="filter-search-input"
+                               type="text"
+                               value="{{ request('name', request('q')) }}"
+                               placeholder="Tìm tên sản phẩm..."
+                               class="w-full bg-surface-container-low border border-outline-variant/30 py-2 pl-9 pr-3 text-[13px] font-body-sm text-primary placeholder:text-on-surface-variant/60 hover:border-outline-variant focus:border-primary focus:outline-none transition-all duration-150" />
+                    </div>
+                </div>
+
                 <!-- Category -->
-                <div class="space-y-space-xs pb-space-md border-b border-outline-variant/20">
-                    <h4 class="font-label-md text-label-md uppercase tracking-wider text-primary mb-space-xs">Category</h4>
-                    <ul class="space-y-2 font-body-md text-on-surface-variant" id="category-list">
-                        <li><a data-category="" class="block hover:text-primary transition-colors" href="#">All Ready-to-Wear</a></li>
-                        <li><a data-category="Outerwear" class="block hover:text-primary transition-colors" href="#">Outerwear</a></li>
-                        <li><a data-category="Tailoring" class="block hover:text-primary transition-colors" href="#">Tailoring</a></li>
-                        <li><a data-category="Knitwear" class="block hover:text-primary transition-colors" href="#">Knitwear</a></li>
-                        <li><a data-category="Dresses" class="block hover:text-primary transition-colors" href="#">Dresses</a></li>
+                <div class="pb-6 border-b border-outline-variant/25">
+                    <div class="flex items-center justify-between mb-3">
+                        <h4 class="font-label-md text-label-md uppercase tracking-widest text-primary">Danh mục</h4>
+                        <button type="button" data-clear-section="category" class="btn-clear-section hidden text-label-sm uppercase tracking-wider text-on-surface-variant hover:text-error underline underline-offset-4 transition-colors active:scale-95">Xoá</button>
+                    </div>
+                    <ul class="space-y-2 pl-2 text-[13px] font-body-sm text-on-surface-variant" id="category-list">
+                        @foreach ($filterCategories ?? [] as $cat)
+                            <li><a data-category="{{ $cat->slug }}" class="block hover:text-primary hover:translate-x-1 active:scale-[0.98] transition-all duration-150" href="#">{{ $cat->name }}</a></li>
+                        @endforeach
                     </ul>
                 </div>
 
+                <!-- Price Range -->
+                <div class="pb-6 border-b border-outline-variant/25">
+                    <div class="flex items-center justify-between mb-3">
+                        <h4 class="font-label-md text-label-md uppercase tracking-widest text-primary">Khoảng giá</h4>
+                        <button type="button" data-clear-section="price" class="btn-clear-section hidden text-label-sm uppercase tracking-wider text-on-surface-variant hover:text-error underline underline-offset-4 transition-colors active:scale-95">Xoá</button>
+                    </div>
+                    <div class="flex items-center gap-2.5">
+                        <input id="min-price" class="w-full bg-surface-container-low border border-outline-variant/30 px-2.5 py-2 text-[13px] font-body-sm text-primary placeholder:text-on-surface-variant/60 hover:border-outline-variant focus:border-primary focus:outline-none transition-all duration-150" placeholder="Từ" type="number" min="0" />
+                        <span class="text-outline-variant">-</span>
+                        <input id="max-price" class="w-full bg-surface-container-low border border-outline-variant/30 px-2.5 py-2 text-[13px] font-body-sm text-primary placeholder:text-on-surface-variant/60 hover:border-outline-variant focus:border-primary focus:outline-none transition-all duration-150" placeholder="Đến" type="number" min="0" />
+                    </div>
+                </div>
+
                 <!-- Size -->
-                <div class="space-y-space-xs pb-space-md border-b border-outline-variant/20">
-                    <h4 class="font-label-md text-label-md uppercase tracking-wider text-primary mb-space-xs">Size (IT)</h4>
+                <div class="pb-6 border-b border-outline-variant/25">
+                    <div class="flex items-center justify-between mb-3">
+                        <h4 class="font-label-md text-label-md uppercase tracking-widest text-primary">Size</h4>
+                        <button type="button" data-clear-section="size" class="btn-clear-section hidden text-label-sm uppercase tracking-wider text-on-surface-variant hover:text-error underline underline-offset-4 transition-colors active:scale-95">Xoá</button>
+                    </div>
                     <div class="grid grid-cols-4 gap-2" id="size-list">
-                        @foreach ([36, 38, 40, 42, 44, 46] as $s)
-                            <button type="button" data-size="{{ $s }}" class="border border-outline-variant/40 py-2 text-center font-label-md hover:border-primary transition-colors">{{ $s }}</button>
-                        @endforeach
+                        @forelse ($filterSizes ?? [] as $s)
+                            <button type="button" data-size="{{ $s }}" class="bg-surface-container-lowest border border-outline-variant/40 py-2 text-center text-xs font-label-md hover:border-primary hover:bg-surface-container-low active:scale-95 transition-all duration-150">{{ $s }}</button>
+                        @empty
+                            <p class="col-span-4 text-[13px] font-body-sm text-on-surface-variant">Chưa có size</p>
+                        @endforelse
                     </div>
                 </div>
 
                 <!-- Color -->
-                <div class="space-y-space-xs pb-space-md border-b border-outline-variant/20">
-                    <h4 class="font-label-md text-label-md uppercase tracking-wider text-primary mb-space-xs">Color</h4>
+                <div class="pb-6 border-b border-outline-variant/25">
+                    <div class="flex items-center justify-between mb-3">
+                        <h4 class="font-label-md text-label-md uppercase tracking-widest text-primary">Màu sắc</h4>
+                        <button type="button" data-clear-section="color" class="btn-clear-section hidden text-label-sm uppercase tracking-wider text-on-surface-variant hover:text-error underline underline-offset-4 transition-colors active:scale-95">Xoá</button>
+                    </div>
                     <div class="flex flex-wrap gap-3" id="color-list">
-                        <button type="button" data-color="Black" class="w-6 h-6 rounded-full bg-black" title="Black"></button>
-                        <button type="button" data-color="Ecru" class="w-6 h-6 rounded-full bg-[#f6f3f2] border border-outline-variant" title="Ecru"></button>
-                        <button type="button" data-color="Olive" class="w-6 h-6 rounded-full bg-[#5c614d]" title="Olive"></button>
-                        <button type="button" data-color="Charcoal" class="w-6 h-6 rounded-full bg-[#303030]" title="Charcoal"></button>
-                        <button type="button" data-color="Stone" class="w-6 h-6 rounded-full bg-[#e3e2df]" title="Stone"></button>
+                        @forelse ($filterColors ?? [] as $c)
+                            <button type="button"
+                                    data-color="{{ $c }}"
+                                    class="w-6 h-6 rounded-full border border-outline-variant/60 hover:scale-110 active:scale-90 hover:ring-2 hover:ring-primary/20 hover:ring-offset-2 transition-all duration-150"
+                                    style="background-color: {{ $c }};"
+                                    title="{{ $c }}"></button>
+                        @empty
+                            <p class="text-[13px] font-body-sm text-on-surface-variant">Chưa có màu</p>
+                        @endforelse
                     </div>
                 </div>
 
-                <!-- Price -->
-                <div class="space-y-space-xs">
-                    <h4 class="font-label-md text-label-md uppercase tracking-wider text-primary mb-space-xs">Price Range</h4>
-                    <div class="flex items-center gap-space-xs">
-                        <input id="min-price" class="w-full bg-surface-container-low border border-outline-variant/40 p-2 font-body-sm focus:border-primary focus:outline-none" placeholder="$0" type="number" min="0" />
-                        <span class="text-outline-variant">-</span>
-                        <input id="max-price" class="w-full bg-surface-container-low border border-outline-variant/40 p-2 font-body-sm focus:border-primary focus:outline-none" placeholder="$5000" type="number" min="0" />
+                <!-- Brand -->
+                <div class="pb-6 border-b border-outline-variant/25">
+                    <div class="flex items-center justify-between mb-3">
+                        <h4 class="font-label-md text-label-md uppercase tracking-widest text-primary">Thương hiệu</h4>
+                        <button type="button" data-clear-section="brand" class="btn-clear-section hidden text-label-sm uppercase tracking-wider text-on-surface-variant hover:text-error underline underline-offset-4 transition-colors active:scale-95">Xoá</button>
                     </div>
+                    <ul class="space-y-2 pl-2 text-[13px] font-body-sm text-on-surface-variant" id="brand-list">
+                        @foreach ($filterBrands ?? [] as $b)
+                            <li><a data-brand="{{ $b->slug ?? $b->id }}" class="block hover:text-primary hover:translate-x-1 active:scale-[0.98] transition-all duration-150" href="#">{{ $b->name }}</a></li>
+                        @endforeach
+                    </ul>
+                </div>
+
+                <!-- Collection -->
+                <div>
+                    <div class="flex items-center justify-between mb-3">
+                        <h4 class="font-label-md text-label-md uppercase tracking-widest text-primary">Bộ sưu tập</h4>
+                        <button type="button" data-clear-section="collection" class="btn-clear-section hidden text-label-sm uppercase tracking-wider text-on-surface-variant hover:text-error underline underline-offset-4 transition-colors active:scale-95">Xoá</button>
+                    </div>
+                    <ul class="space-y-2 pl-2 text-[13px] font-body-sm text-on-surface-variant" id="collection-list">
+                        @foreach ($filterCollections ?? [] as $col)
+                            <li><a data-collection="{{ $col->slug }}" class="block hover:text-primary hover:translate-x-1 active:scale-[0.98] transition-all duration-150" href="#">{{ $col->name }}</a></li>
+                        @endforeach
+                    </ul>
                 </div>
             </aside>
 
@@ -210,8 +268,11 @@
     const activeCountElement    = document.getElementById('active-count');
     const activeChipsElement    = document.getElementById('active-chips');
     const sortSelectElement     = document.getElementById('sort-select');
-    const categoryListElement   = document.getElementById('category-list');
-    const sizeListElement       = document.getElementById('size-list');
+    const categoryListElement     = document.getElementById('category-list');
+    const brandListElement        = document.getElementById('brand-list');
+    const collectionListElement   = document.getElementById('collection-list');
+    const filterSearchInputElement = document.getElementById('filter-search-input');
+    const sizeListElement         = document.getElementById('size-list');
     const colorListElement      = document.getElementById('color-list');
     const minPriceInputElement  = document.getElementById('min-price');
     const maxPriceInputElement  = document.getElementById('max-price');
@@ -227,15 +288,21 @@
     // =====================================================================
     // 3. TRẠNG THÁI BỘ LỌC
     // =====================================================================
+    const urlParams = new URLSearchParams(window.location.search);
+
     const filterState = {
-        name: '',
-        category: '',
-        size: '',
-        color: '',
-        min_price: '',
-        max_price: '',
-        sort: 'newest'
+        name: urlParams.get('name') || urlParams.get('q') || '',
+        category: urlParams.get('category') || '',
+        brand: urlParams.get('brand') || '',
+        collection: urlParams.get('collection') || '',
+        size: urlParams.get('size') || '',
+        color: urlParams.get('color') || '',
+        min_price: urlParams.get('min_price') || '',
+        max_price: urlParams.get('max_price') || '',
+        sort: urlParams.get('sort') || 'newest'
     };
+
+    let searchDebounceTimer = null;
 
     let priceDebounceTimer = null;
 
@@ -365,6 +432,12 @@
         }
         if (filterState.category !== '') {
             params.append('category', filterState.category);
+        }
+        if (filterState.brand !== '') {
+            params.append('brand', filterState.brand);
+        }
+        if (filterState.collection !== '') {
+            params.append('collection', filterState.collection);
         }
         if (filterState.size !== '') {
             params.append('size', filterState.size);
@@ -683,6 +756,12 @@
         if (filterState.category !== '') {
             chips.push({ key: 'category', label: filterState.category });
         }
+        if (filterState.brand !== '') {
+            chips.push({ key: 'brand', label: 'Brand: ' + filterState.brand });
+        }
+        if (filterState.collection !== '') {
+            chips.push({ key: 'collection', label: 'BST: ' + filterState.collection });
+        }
         if (filterState.size !== '') {
             chips.push({ key: 'size', label: 'IT ' + filterState.size });
         }
@@ -720,10 +799,47 @@
         activeCountElement.textContent = chips.length;
     }
 
+    function highlightBrand() {
+        brandListElement?.querySelectorAll('a[data-brand]').forEach((link) => {
+            const active = link.dataset.brand === filterState.brand;
+            link.classList.toggle('text-primary', active);
+            link.classList.toggle('font-medium', active);
+        });
+    }
+
+    function highlightCollection() {
+        collectionListElement?.querySelectorAll('a[data-collection]').forEach((link) => {
+            const active = link.dataset.collection === filterState.collection;
+            link.classList.toggle('text-primary', active);
+            link.classList.toggle('font-medium', active);
+        });
+    }
+
+    function updateClearButtons() {
+        const hasPrice = String(filterState.min_price).trim() !== '' || String(filterState.max_price).trim() !== '';
+        const activeMap = {
+            name: filterState.name.trim() !== '',
+            category: filterState.category !== '',
+            brand: filterState.brand !== '',
+            collection: filterState.collection !== '',
+            size: filterState.size !== '',
+            color: filterState.color !== '',
+            price: hasPrice,
+        };
+
+        document.querySelectorAll('.btn-clear-section').forEach((btn) => {
+            const key = btn.dataset.clearSection;
+            btn.classList.toggle('hidden', !activeMap[key]);
+        });
+    }
+
     function syncFilterUI() {
         highlightCategory();
+        highlightBrand();
+        highlightCollection();
         highlightSize();
         highlightColor();
+        updateClearButtons();
         renderActiveChips();
     }
 
@@ -845,6 +961,9 @@
             if (searchInputElement) {
                 searchInputElement.value = '';
             }
+            if (filterSearchInputElement) {
+                filterSearchInputElement.value = '';
+            }
         } else {
             filterState[key] = '';
         }
@@ -871,10 +990,40 @@
     // 11. GẮN SỰ KIỆN & KHỞI CHẠY
     // =====================================================================
 
+    function handleBrandClick(event) {
+        const link = event.target.closest('a[data-brand]');
+        if (!link) return;
+        event.preventDefault();
+        filterState.brand = link.dataset.brand;
+        applyFilters();
+    }
+
+    function handleCollectionClick(event) {
+        const link = event.target.closest('a[data-collection]');
+        if (!link) return;
+        event.preventDefault();
+        filterState.collection = link.dataset.collection;
+        applyFilters();
+    }
+
+    function handleFilterSearchInput() {
+        clearTimeout(searchDebounceTimer);
+        searchDebounceTimer = setTimeout(() => {
+            filterState.name = filterSearchInputElement.value;
+            if (searchInputElement) {
+                searchInputElement.value = filterSearchInputElement.value;
+            }
+            applyFilters();
+        }, 400);
+    }
+
     function bindEvents() {
         paginationElement.addEventListener('click', handlePaginationClick);
         productGridElement.addEventListener('click', handleProductGridClick);
         categoryListElement.addEventListener('click', handleCategoryClick);
+        brandListElement?.addEventListener('click', handleBrandClick);
+        collectionListElement?.addEventListener('click', handleCollectionClick);
+        filterSearchInputElement?.addEventListener('input', handleFilterSearchInput);
         sizeListElement.addEventListener('click', handleSizeClick);
         colorListElement.addEventListener('click', handleColorClick);
         minPriceInputElement.addEventListener('input', handlePriceInput);
@@ -915,11 +1064,25 @@
     }
 
     async function init() {
+        sidebarElement?.addEventListener('click', (e) => {
+            const btn = e.target.closest('.btn-clear-section');
+            if (!btn) return;
+            const key = btn.dataset.clearSection;
+            if (key === 'price') {
+                filterState.min_price = '';
+                filterState.max_price = '';
+                if (minPriceInputElement) minPriceInputElement.value = '';
+                if (maxPriceInputElement) maxPriceInputElement.value = '';
+            } else if (key === 'name') {
+                filterState.name = '';
+                if (filterSearchInputElement) filterSearchInputElement.value = '';
+                if (searchInputElement) searchInputElement.value = '';
+            } else {
+                filterState[key] = '';
+            }
+            applyFilters();
+        });
 
-
-        const data = await getCategory();
-        console.log(data);
-        printCategory(data, categoryListElement);
         bindEvents();
         syncFilterUI();
         loadProducts(1);

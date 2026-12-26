@@ -7,6 +7,7 @@ use App\Http\Controllers\ProductController;
 use App\Http\Controllers\User\ProductController as UserProductController; 
 use App\Http\Controllers\User\CartController as CartController;
 use App\Http\Controllers\User\AddressController as UserAddressController;
+use App\Http\Controllers\User\OrderController as UserOrderController;
 use App\Http\Controllers\User\ProfileController as ProfileProfileController;
 use App\Http\Controllers\CollectionController as CollectionController;
 use App\Http\Controllers\HomeController;
@@ -78,6 +79,12 @@ Route::middleware(['auth'])
     Route::get('/profile', [ProfileProfileController::class,'index'])->name('profile.get');
     Route::put('/profile', [ProfileProfileController::class,'updateInfo'])->name('profile.update');
     Route::put('/profile/changepass', [ProfileProfileController::class,'updatePassword'])->name('profile.password');
+
+    Route::get('/orders', [UserOrderController::class, 'index'])->name('orders.index');
+    Route::post('/orders', [UserOrderController::class, 'store'])->name('orders.store');
+    Route::get('/orders/{order}', [UserOrderController::class, 'show'])->name('orders.show');
+    Route::patch('/orders/{order}/cancel', [UserOrderController::class, 'cancel'])->name('orders.cancel');
+    Route::post('/orders/{order}/review', [UserOrderController::class, 'review'])->name('orders.review');
 });
 
 

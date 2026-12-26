@@ -109,9 +109,16 @@
 
     <div class="max-w-7xl mx-auto px-gutter py-space-lg">
         <!-- Page Header -->
-        <div class="mb-space-lg text-center md:text-left">
-            <h1 class="text-headline-lg font-headline-lg text-primary mb-space-xs">Shopping Bag &amp; Secure Checkout</h1>
-            <p class="text-body-lg text-on-surface-variant">Review your curated selections and complete your acquisition securely.</p>
+        <div class="mb-space-lg flex flex-col md:flex-row md:items-end justify-between gap-4 text-center md:text-left">
+            <div>
+                <h1 class="text-headline-lg font-headline-lg text-primary mb-space-xs">Shopping Bag &amp; Secure Checkout</h1>
+                <p class="text-body-lg text-on-surface-variant">Review your curated selections and complete your acquisition securely.</p>
+            </div>
+            <a href="{{ route('user.orders.index') }}"
+               class="inline-flex items-center justify-center gap-2 text-label-md uppercase tracking-widest text-primary border border-outline-variant px-4 py-2.5 hover:border-primary transition-colors whitespace-nowrap">
+                <span class="material-symbols-outlined text-sm">receipt_long</span>
+                <span>Xem đơn hàng của tôi</span>
+            </a>
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-space-lg">
@@ -194,7 +201,31 @@
                 <!-- Section 2: Checkout Form -->
                 <section class="bg-surface-container-low p-space-md rounded border border-outline-variant/20">
                     <h2 class="text-headline-sm font-headline-sm mb-space-md">Shipping &amp; Payment Details</h2>
-                    <form class="space-y-space-md" onsubmit="event.preventDefault();">
+                    <div id="order-success-box" class="hidden mb-space-md p-space-md bg-secondary-container/40 border border-secondary/30 rounded">
+                        <div class="flex items-start gap-3">
+                            <span class="material-symbols-outlined text-secondary mt-0.5">check_circle</span>
+                            <div class="text-body-md">
+                                <p class="font-medium text-primary">Đặt hàng thành công!</p>
+                                <p class="text-on-surface-variant mt-1">
+                                    Mã đơn hàng của bạn: <strong id="order-success-number" class="text-primary"></strong>
+                                </p>
+                                <p class="text-body-sm text-on-surface-variant mt-1">
+                                    Phương thức thanh toán: Thanh toán khi nhận hàng (COD).
+                                </p>
+                                <div class="mt-3 flex flex-wrap items-center gap-4">
+                                    <a href="{{ route('user.orders.index') }}"
+                                       class="inline-block text-label-md uppercase tracking-widest text-primary underline hover:opacity-75">
+                                        Xem đơn hàng của tôi
+                                    </a>
+                                    <a href="{{ url('/') }}"
+                                       class="inline-block text-label-md uppercase tracking-widest text-on-surface-variant underline hover:text-primary">
+                                        Tiếp tục mua sắm
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <form id="checkout-form" class="space-y-space-md">
                         <!-- 1. Shipping Address -->
                         <div>
                             <div class="flex flex-wrap items-center justify-between gap-2 mb-space-sm">
@@ -214,13 +245,19 @@
                             </div>
 
                             <div id="checkout-address-list" class="space-y-3">
+                                @php
+                                    $hasDefaultAddress = $addresses->contains('is_default', true);
+                                @endphp
                                 @forelse ($addresses as $address)
-                                    <label class="address-option flex items-start gap-3 p-4 rounded border cursor-pointer transition-colors {{ $address->is_default ? 'border-primary bg-surface-container-lowest' : 'border-outline-variant/40 bg-background hover:border-outline' }}">
+                                    @php
+                                        $isSelected = $address->is_default || (!$hasDefaultAddress && $loop->first);
+                                    @endphp
+                                    <label class="address-option flex items-start gap-3 p-4 rounded border cursor-pointer transition-colors {{ $isSelected ? 'border-primary bg-surface-container-lowest' : 'border-outline-variant/40 bg-background hover:border-outline' }}">
                                         <input type="radio"
                                                name="address_id"
                                                value="{{ $address->id }}"
                                                class="mt-1 text-primary focus:ring-primary border-outline-variant"
-                                               {{ $address->is_default ? 'checked' : '' }}
+                                               {{ $isSelected ? 'checked' : '' }}
                                                required>
                                         <div class="flex-1 text-body-md">
                                             <div class="flex flex-wrap items-center gap-2">
@@ -254,25 +291,33 @@
                         <!-- 2. Payment Method -->
                         <div class="pt-space-md border-t border-outline-variant/20">
                             <h3 class="text-body-lg font-medium mb-space-sm">2. Payment Method</h3>
-                            <div class="space-y-space-sm">
-                                <div>
-                                    <label class="block text-label-md text-on-surface-variant mb-1">Cardholder Name</label>
-                                    <input class="w-full bg-background border border-outline-variant px-space-sm py-2 text-body-md focus:outline-none focus:border-primary" required="" type="text"/>
-                                </div>
-                                <div>
-                                    <label class="block text-label-md text-on-surface-variant mb-1">Card Number</label>
-                                    <input class="w-full bg-background border border-outline-variant px-space-sm py-2 text-body-md focus:outline-none focus:border-primary" placeholder="•••• •••• •••• ••••" required="" type="text"/>
-                                </div>
-                                <div class="grid grid-cols-2 gap-space-sm">
-                                    <div>
-                                        <label class="block text-label-md text-on-surface-variant mb-1">Expiration Date</label>
-                                        <input class="w-full bg-background border border-outline-variant px-space-sm py-2 text-body-md focus:outline-none focus:border-primary" placeholder="MM/YY" required="" type="text"/>
+                            <label class="flex items-start gap-3 p-4 rounded border border-primary bg-surface-container-lowest cursor-pointer">
+                                <input type="radio"
+                                       name="payment_method"
+                                       value="cod"
+                                       checked
+                                       class="mt-1 text-primary focus:ring-primary border-outline-variant">
+                                <div class="flex-1 text-body-md">
+                                    <div class="flex items-center gap-2">
+                                        <span class="material-symbols-outlined text-lg text-primary">payments</span>
+                                        <span class="font-medium text-primary">Thanh toán khi nhận hàng (COD)</span>
                                     </div>
-                                    <div>
-                                        <label class="block text-label-md text-on-surface-variant mb-1">CVV</label>
-                                        <input class="w-full bg-background border border-outline-variant px-space-sm py-2 text-body-md focus:outline-none focus:border-primary" placeholder="•••" required="" type="password"/>
-                                    </div>
+                                    <p class="text-body-sm text-on-surface-variant mt-1">
+                                        Bạn sẽ thanh toán bằng tiền mặt trực tiếp cho nhân viên giao hàng khi nhận được sản phẩm.
+                                    </p>
                                 </div>
+                            </label>
+
+                            <div class="mt-space-sm">
+                                <label for="customer_note" class="block text-label-md text-on-surface-variant mb-1">
+                                    Ghi chú đơn hàng (không bắt buộc)
+                                </label>
+                                <textarea id="customer_note"
+                                          name="customer_note"
+                                          rows="3"
+                                          maxlength="1000"
+                                          placeholder="Ví dụ: Giao giờ hành chính, gọi trước khi giao..."
+                                          class="w-full bg-background border border-outline-variant px-space-sm py-2 text-body-md focus:outline-none focus:border-primary"></textarea>
                             </div>
                         </div>
 
@@ -392,6 +437,13 @@
     <script src="{{ asset('js/api.js') }}"></script>
     <script>
         const formatVND = (num) => Number(num).toLocaleString('vi-VN') + ' VND';
+
+        const escapeHtml = (str) => String(str ?? '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#039;');
 
         function syncTotals(data) {
             const subtotalEl = document.getElementById('cart-subtotal');
@@ -577,21 +629,87 @@
             const newLabel = document.createElement('label');
             newLabel.className = 'address-option flex items-start gap-3 p-4 rounded border cursor-pointer transition-colors border-primary bg-surface-container-lowest';
             newLabel.innerHTML = `
-                <input type="radio" name="address_id" value="${addr.id}" checked required
+                <input type="radio" name="address_id" value="${escapeHtml(addr.id)}" checked required
                        class="mt-1 text-primary focus:ring-primary border-outline-variant">
                 <div class="flex-1 text-body-md">
                     <div class="flex flex-wrap items-center gap-2">
-                        <span class="font-medium text-primary">${addr.recipient_name}</span>
+                        <span class="font-medium text-primary">${escapeHtml(addr.recipient_name)}</span>
                         <span class="text-on-surface-variant">|</span>
-                        <span class="text-on-surface-variant">${addr.recipient_phone}</span>
+                        <span class="text-on-surface-variant">${escapeHtml(addr.recipient_phone)}</span>
                         ${addr.is_default ? '<span class="px-2 py-0.5 text-label-sm uppercase bg-primary text-on-primary rounded">Mặc định</span>' : ''}
                     </div>
-                    <p class="text-body-sm text-on-surface-variant mt-1">${fullAddress}</p>
+                    <p class="text-body-sm text-on-surface-variant mt-1">${escapeHtml(fullAddress)}</p>
                 </div>
             `;
 
             addressList.prepend(newLabel);
             closeQuickModal();
+        });
+
+        // ===== Xử lý Đặt hàng (COD) =====
+        const checkoutForm = document.getElementById('checkout-form');
+        const checkoutBtn = document.getElementById('btn-checkout-submit');
+        const orderSuccessBox = document.getElementById('order-success-box');
+        const orderSuccessNumber = document.getElementById('order-success-number');
+
+        checkoutForm?.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const selectedAddress = checkoutForm.querySelector('input[name="address_id"]:checked');
+            if (!selectedAddress) {
+                alert('Vui lòng chọn hoặc thêm địa chỉ giao hàng.');
+                return;
+            }
+
+            const paymentMethod = checkoutForm.querySelector('input[name="payment_method"]:checked')?.value || 'cod';
+            const customerNote = checkoutForm.querySelector('textarea[name="customer_note"]')?.value?.trim() || null;
+
+            const originalText = checkoutBtn.innerHTML;
+            checkoutBtn.disabled = true;
+            checkoutBtn.textContent = 'Đang xử lý đơn hàng...';
+
+            const res = await api("{{ route('user.orders.store') }}", 'POST', {
+                address_id: Number(selectedAddress.value),
+                payment_method: paymentMethod,
+                customer_note: customerNote,
+            });
+
+            if (!res.success) {
+                checkoutBtn.disabled = false;
+                checkoutBtn.innerHTML = originalText;
+
+                if (res.status === 401) {
+                    window.location.href = "{{ route('login') }}";
+                    return;
+                }
+
+                alert(res.message || 'Không thể đặt hàng. Vui lòng thử lại.');
+                return;
+            }
+
+            const order = res.data.order;
+            if (orderSuccessNumber && order?.order_number) {
+                orderSuccessNumber.textContent = order.order_number;
+            }
+            orderSuccessBox?.classList.remove('hidden');
+
+            checkoutForm.reset();
+            checkoutBtn.innerHTML = 'Complete Acquisition (<span id="checkout-btn-total">0 VND</span>)';
+            syncTotals({ subtotal: 0, total_items: 0 });
+
+            if (list) {
+                list.innerHTML = `
+                    <div class="py-space-lg text-center text-on-surface-variant">
+                        <p class="text-body-lg mb-space-sm">Giỏ hàng của bạn đang trống.</p>
+                        <a href="{{ url('/') }}"
+                           class="inline-block bg-primary text-on-primary px-space-md py-3 text-label-md uppercase tracking-widest hover:bg-surface-tint transition-colors">
+                            Tiếp tục mua sắm
+                        </a>
+                    </div>
+                `;
+            }
+
+            orderSuccessBox?.scrollIntoView({ behavior: 'smooth', block: 'center' });
         });
     </script>
 </x-app-layout>
