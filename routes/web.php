@@ -10,7 +10,12 @@ use App\Http\Controllers\User\AddressController as UserAddressController;
 use App\Http\Controllers\User\OrderController as UserOrderController;
 use App\Http\Controllers\User\ProfileController as ProfileProfileController;
 use App\Http\Controllers\CollectionController as CollectionController;
+use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\OderController as AdminOrderController;
+use App\Http\Controllers\InventoryController as InventoryController;
+use App\Http\Controllers\ReviewController as AdminReviewController;
+use App\Http\Controllers\UserController as AdminUserController;
 
 Route::get('/', [HomeController::class,'index'])->name('home');
 
@@ -23,22 +28,19 @@ Route::prefix('admin')
 ->name('admin.')
 ->middleware(['auth', 'can:admin'])
 ->group(function () {
-    Route::get('/dashboard', function () {return view('admin.dashboard');})->name('index');
+    Route::get('/dashboard', [DashboardController::class, 'index'])->name('index');
     Route::get('/categories',  [CategoiesController::class,'index'])->name('category');
     Route::view('/category', 'admin.categories')->name('view-category');
     Route::post('/categories-create', [CategoiesController::class,'post'])->name('categoriescreate');
     Route::delete('/category/{id}', [CategoiesController::class,'delete'])->name('delete-category');
+    Route::put('/category/{id}', [CategoiesController::class, 'put'])->name('category.update');
 
     // product
-    Route::get('/products', [ProductController::class,'index'])->name('products');
+    Route::get('/product', [ProductController::class,'index'])->name('product');
     Route::post('/products', [ProductController::class,'store'])->name('product.post');
     Route::delete('/product/{id}', [ProductController::class, 'destroy'])->name('product.delete');
-    Route::view('/product', 'admin.product')->name('product');
     Route::view('/create-product','admin.product-create')->name('create-product');
-    // 1. Route mở giao diện trang sửa (GET)
-    Route::view('/product/{id}/edit', 'admin.product-edit')->name('admin.edit-product');
     Route::get('/product/{id}', [ProductController::class,'get'])->name('product.getProduct');
-    // 2. Route nhận dữ liệu cập nhật (PUT)
     Route::put('/product/{id}', [ProductController::class, 'update'])->name('admin.update-product');
 
 
@@ -48,6 +50,27 @@ Route::prefix('admin')
 
     // Toàn bộ route CRUD: index, create, store, edit, update, destroy
     Route::resource('collections', CollectionController::class)->except(['show']);
+
+    Route::get('/orders', [AdminOrderController::class, 'index'])->name('orders.index');
+    Route::get('/orders/{order}', [AdminOrderController::class, 'show'])->name('orders.show');
+    Route::patch('/orders/{order}/status', [AdminOrderController::class, 'updateStatus'])->name('orders.update-status');
+    Route::patch('/orders/{order}/payment-status', [AdminOrderController::class, 'updatePaymentStatus'])->name('orders.update-payment-status');
+
+
+    Route::get('/inventory', [InventoryController::class, 'index'])->name('inventory.index');
+    Route::get('/inventory/{product}', [InventoryController::class, 'show'])->name('inventory.show');
+    Route::post('/inventory/{product}/variants', [InventoryController::class, 'storeVariant'])->name('inventory.variants.store');
+    Route::patch('/inventory/variants/{variant}', [InventoryController::class, 'updateVariantStock'])->name('inventory.variants.update');
+
+    // Reviews
+    Route::get('/reviews', [AdminReviewController::class, 'index'])->name('reviews.index');
+    Route::patch('/reviews/{review}/toggle', [AdminReviewController::class, 'toggleApproval'])->name('reviews.toggle');
+    Route::delete('/reviews/{review}', [AdminReviewController::class, 'destroy'])->name('reviews.destroy');
+
+    // Users
+    Route::get('/users', [AdminUserController::class, 'index'])->name('users.index');
+    Route::patch('/users/{user}/roles', [AdminUserController::class, 'updateRoles'])->name('users.update-roles');
+    Route::delete('/users/{user}', [AdminUserController::class, 'destroy'])->name('users.destroy');
 });
 
 // Route::middleware('auth')->group(function () {

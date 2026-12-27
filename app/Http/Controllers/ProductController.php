@@ -1,7 +1,11 @@
 <?php
 
 namespace App\Http\Controllers;
+use App\Models\Brand;
+use App\Models\Categories;
 use App\Models\Product;
+use App\Models\ProductVariant;
+use App\Models\Review;
 use Illuminate\Http\Request;
 use Illuminate\Session\Store;
 use Illuminate\Support\Str;
@@ -29,6 +33,9 @@ class ProductController extends Controller
                 'primaryImage',
                 'variants.imagevaraiant',
             ])
+            ->withCount('reviews')
+            ->withAvg('reviews', 'rating')
+            ->withSum('variants', 'stock')
             // 2. Dùng when(): chỉ chạy where khi $name có dữ liệu (!empty)
             // Lưu ý: dùng 'ilike' nếu chạy PostgreSQL để tìm không phân biệt hoa/thường
             ->when(!empty($name), function ($query) use ($name) {
@@ -39,13 +46,74 @@ class ProductController extends Controller
                 $query->where('base_price', '<=', $price); // Hoặc '=' tùy ý bạn muốn lọc bằng hay nhỏ hơn/bằng
             })
             ->orderBy('id', 'desc')
-            ->paginate(10);
+            ->paginate(10)
+            ->withQueryString();
 
-        return response()->json([
-            'success'  => true,
-            'message'  => 'Lấy danh sách sản phẩm thành công!',
-            'products' => $products,
-        ]);
+        if($request->expectsJson()) {
+            return response()->json([
+                'success'  => true,
+                'message'  => 'Lấy danh sách sản phẩm thành công!',
+                'products' => $products,
+            ]);
+        }
+
+        $soldByProduct = DB::table('order_items')
+            ->join('orders', 'orders.id', '=', 'order_items.order_id')
+            ->join('product_variants', 'product_variants.id', '=', 'order_items.product_variant_id')
+            ->whereNotIn('orders.status', ['cancelled', 'refunded'])
+            ->selectRaw('product_variants.product_id, SUM(order_items.quantity) as total_sold')
+            ->groupBy('product_variants.product_id')
+            ->pluck('total_sold', 'product_variants.product_id');
+
+        $products->getCollection()->transform(function ($product) use ($soldByProduct) {
+            $product->real_sold_count = (int) ($soldByProduct[$product->id] ?? $product->sold_count ?? 0);
+            return $product;
+        });
+
+        $totalSoldFromOrders = (int) $soldByProduct->sum();
+
+        $stats = [
+            'total_products'  => Product::count(),
+            'active_products' => Product::where('is_active', true)->count(),
+            'total_sold'      => $totalSoldFromOrders > 0 ? $totalSoldFromOrders : (int) Product::sum('sold_count'),
+            'total_stock'     => (int) ProductVariant::sum('stock'),
+            'low_stock'       => ProductVariant::where('stock', '<=', 5)->count(),
+            'total_reviews'   => Review::where('is_approved', true)->count(),
+            'avg_rating'      => round((float) (Review::where('is_approved', true)->avg('rating') ?? 0), 1),
+        ];
+
+        $topSoldProducts = Product::query()
+            ->select('id', 'name', 'sold_count', 'base_price')
+            ->get()
+            ->map(function ($product) use ($soldByProduct) {
+                $product->sold_count = (int) ($soldByProduct[$product->id] ?? $product->sold_count ?? 0);
+                return $product;
+            })
+            ->sortByDesc('sold_count')
+            ->values()
+            ->take(8);
+
+        $ratingCountsRaw = Review::query()
+            ->selectRaw('rating, COUNT(*) as total')
+            ->groupBy('rating')
+            ->pluck('total', 'rating');
+
+        $ratingBreakdown = [];
+        for ($star = 5; $star >= 1; $star--) {
+            $ratingBreakdown[$star] = (int) ($ratingCountsRaw[$star] ?? 0);
+        }
+
+        $categories = Categories::orderBy('name')->get(['id', 'name']);
+        $brands = Brand::orderBy('name')->get(['id', 'name']);
+
+        return view('admin.product', compact(
+            'products',
+            'stats',
+            'topSoldProducts',
+            'ratingBreakdown',
+            'categories',
+            'brands'
+        ));
     }
     public function get($id)
     {

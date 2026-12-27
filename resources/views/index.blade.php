@@ -7,7 +7,7 @@
     <x-slot:seo>
         <script type="application/ld+json">
             {
-                "@context": "https://schema.org",
+                "@@context": "https://schema.org",
                 "@graph": [
                     {
                         "@type": "Organization",
@@ -202,8 +202,8 @@
             </div>
         </section>
         <!-- Seasonal Collection Highlights -->
-        {{-- <section
-            class="snap-start h-[calc(100vh-4rem)] overflow-hidden flex flex-col justify-center max-w-7xl mx-auto px-gutter pt-20 pb-8"
+        <section
+            {{-- class="snap-start h-[calc(100vh-4rem)] overflow-hidden flex flex-col justify-center max-w-7xl mx-auto px-gutter pt-20 pb-8"
             id="collection">
             <div class="flex flex-col md:flex-row md:items-end justify-between mb-6">
                 <div>
@@ -253,18 +253,14 @@
         {{-- KHU VỰC BST ĐỘNG TỪ ADMIN (Ngay sau banner chính) --}}
         @if (isset($homeCollections) && $homeCollections->isNotEmpty())
             @foreach ($homeCollections as $collection)
-                @includeIf('components.user.collections.' . $collection->template, [
-                    'collection' => $collection,
-                ])
+                @includeIf('components.user.collections.' . $collection->template, ['collection' => $collection])
             @endforeach
         @else
             {{-- Fallback: giữ nguyên section mặc định nếu admin chưa treo BST nào --}}
-            <!-- Seasonal Collection Highlights -->
-            <section
-                class="snap-start h-[calc(100vh-4rem)] overflow-hidden flex flex-col justify-center max-w-7xl mx-auto px-gutter pt-20 pb-8"
-                id="collection">
+            {{-- <!-- Seasonal Collection Highlights --> --}}
+            {{-- <section class="snap-start h-[calc(100vh-4rem)] overflow-hidden flex flex-col justify-center max-w-7xl mx-auto px-gutter pt-20 pb-8" id="collection">
                 ... (giữ nguyên nội dung Seasonal Collection Highlights cũ của bạn ở đây) ...
-            </section>
+            </section> --}}
         @endif
         <!-- Featured Categories -->
         <section

@@ -43,23 +43,25 @@
                         </p>
                         <div class="space-y-1">
                             {{-- Dashboard --}}
-                            <a href="#" title="Dashboard"
-                               class="nav-item flex items-center gap-3.5 px-3.5 py-2.5 rounded-lg text-[14px] font-medium transition-all hover:text-white hover:bg-zinc-800/60">
-                                <i class="fa-solid fa-table-cells-large w-5 text-center shrink-0"></i>
+                            <a href="{{ route('admin.index') }}" title="Dashboard"
+                               class="nav-item flex items-center gap-3.5 px-3.5 py-2.5 rounded-lg text-[14px] font-medium transition-all {{ request()->routeIs('admin.index') ? 'bg-[#27272A] text-white border border-zinc-700/80 shadow-sm' : 'hover:text-white hover:bg-zinc-800/60' }}">
+                                <i class="fa-solid fa-table-cells-large w-5 text-center shrink-0 {{ request()->routeIs('admin.index') ? 'text-white' : '' }}"></i>
                                 <span class="sidebar-text whitespace-nowrap">Dashboard</span>
                             </a>
 
                             {{-- Danh mục --}}
+                            @php $isCategoryActive = request()->routeIs('admin.view-category', 'admin.category*'); @endphp
                             <a href="{{ route('admin.view-category') }}" title="Danh mục"
-                               class="nav-item flex items-center gap-3.5 px-3.5 py-2.5 rounded-lg text-[14px] font-medium transition-all {{ request()->routeIs('admin.category*') ? 'bg-[#27272A] text-white border border-zinc-700/80 shadow-sm' : 'hover:text-white hover:bg-zinc-800/60' }}">
-                                <i class="fa-solid fa-layer-group w-5 text-center shrink-0 {{ request()->routeIs('admin.category*') ? 'text-white' : '' }}"></i>
+                               class="nav-item flex items-center gap-3.5 px-3.5 py-2.5 rounded-lg text-[14px] font-medium transition-all {{ $isCategoryActive ? 'bg-[#27272A] text-white border border-zinc-700/80 shadow-sm' : 'hover:text-white hover:bg-zinc-800/60' }}">
+                                <i class="fa-solid fa-layer-group w-5 text-center shrink-0 {{ $isCategoryActive ? 'text-white' : '' }}"></i>
                                 <span class="sidebar-text whitespace-nowrap">Danh mục</span>
                             </a>
 
                             {{-- Sản phẩm --}}
+                            @php $isProductActive = request()->routeIs('admin.product*', 'admin.create-product'); @endphp
                             <a href="{{ route('admin.product') }}" title="Sản phẩm"
-                               class="nav-item flex items-center gap-3.5 px-3.5 py-2.5 rounded-lg text-[14px] font-medium transition-all hover:text-white hover:bg-zinc-800/60">
-                                <i class="fa-solid fa-bag-shopping w-5 text-center shrink-0"></i>
+                               class="nav-item flex items-center gap-3.5 px-3.5 py-2.5 rounded-lg text-[14px] font-medium transition-all {{ $isProductActive ? 'bg-[#27272A] text-white border border-zinc-700/80 shadow-sm' : 'hover:text-white hover:bg-zinc-800/60' }}">
+                                <i class="fa-solid fa-bag-shopping w-5 text-center shrink-0 {{ $isProductActive ? 'text-white' : '' }}"></i>
                                 <span class="sidebar-text whitespace-nowrap">Sản phẩm</span>
                             </a>
                             {{-- Bộ sưu tập --}}
@@ -69,31 +71,34 @@
                                 <span class="sidebar-text whitespace-nowrap">Bộ sưu tập</span>
                             </a>
 
-
+                            {{-- Đơn hàng --}}
+                            <a href="{{ route('admin.orders.index') }}" title="Đơn hàng"
+                               class="nav-item flex items-center gap-3.5 px-3.5 py-2.5 rounded-lg text-[14px] font-medium transition-all {{ request()->routeIs('admin.orders*') ? 'bg-[#27272A] text-white border border-zinc-700/80 shadow-sm' : 'hover:text-white hover:bg-zinc-800/60' }}">
+                                <i class="fa-solid fa-shopping-cart w-5 text-center shrink-0 {{ request()->routeIs('admin.orders*') ? 'text-white' : '' }}"></i>
+                                <span class="sidebar-text whitespace-nowrap">Đơn hàng</span>
+                            </a>
                             {{-- Kho hàng --}}
-                            <a href="#" title="Kho hàng"
-                               class="nav-item flex items-center gap-3.5 px-3.5 py-2.5 rounded-lg text-[14px] font-medium transition-all hover:text-white hover:bg-zinc-800/60">
-                                <i class="fa-solid fa-boxes-stacked w-5 text-center shrink-0"></i>
+                            <a href="{{ route('admin.inventory.index') }}" title="Kho hàng"
+                               class="nav-item flex items-center gap-3.5 px-3.5 py-2.5 rounded-lg text-[14px] font-medium transition-all {{ request()->routeIs('admin.inventory*') ? 'bg-[#27272A] text-white border border-zinc-700/80 shadow-sm' : 'hover:text-white hover:bg-zinc-800/60' }}">
+                                <i class="fa-solid fa-boxes-stacked w-5 text-center shrink-0 {{ request()->routeIs('admin.inventory*') ? 'text-white' : '' }}"></i>
                                 <span class="sidebar-text whitespace-nowrap">Kho hàng</span>
                             </a>
 
                             {{-- Khách hàng --}}
-                            <a href="#" title="Khách hàng"
-                               class="nav-item flex items-center gap-3.5 px-3.5 py-2.5 rounded-lg text-[14px] font-medium transition-all hover:text-white hover:bg-zinc-800/60">
-                                <i class="fa-solid fa-user-group w-5 text-center shrink-0"></i>
+                            @php $isCustomerActive = request()->routeIs('admin.users*') && request('role') === 'user'; @endphp
+                            <a href="{{ route('admin.users.index', ['role' => 'user']) }}" title="Khách hàng"
+                               class="nav-item flex items-center gap-3.5 px-3.5 py-2.5 rounded-lg text-[14px] font-medium transition-all {{ $isCustomerActive ? 'bg-[#27272A] text-white border border-zinc-700/80 shadow-sm' : 'hover:text-white hover:bg-zinc-800/60' }}">
+                                <i class="fa-solid fa-user-group w-5 text-center shrink-0 {{ $isCustomerActive ? 'text-white' : '' }}"></i>
                                 <span class="sidebar-text whitespace-nowrap">Khách hàng</span>
                             </a>
 
                             {{-- Đánh giá --}}
-                            <a href="#" title="Đánh giá"
-                               class="nav-item flex items-center justify-between px-3.5 py-2.5 rounded-lg text-[14px] font-medium transition-all hover:text-white hover:bg-zinc-800/60">
+                            <a href="{{ route('admin.reviews.index') }}" title="Đánh giá"
+                               class="nav-item flex items-center justify-between px-3.5 py-2.5 rounded-lg text-[14px] font-medium transition-all {{ request()->routeIs('admin.reviews*') ? 'bg-[#27272A] text-white border border-zinc-700/80 shadow-sm' : 'hover:text-white hover:bg-zinc-800/60' }}">
                                 <div class="flex items-center gap-3.5">
-                                    <i class="fa-regular fa-star w-5 text-center shrink-0"></i>
+                                    <i class="fa-regular fa-star w-5 text-center shrink-0 {{ request()->routeIs('admin.reviews*') ? 'text-white' : '' }}"></i>
                                     <span class="sidebar-text whitespace-nowrap">Đánh giá</span>
                                 </div>
-                                <span class="sidebar-text text-[11px] font-semibold bg-emerald-500/20 text-emerald-400 px-2 py-0.5 rounded">
-                                    02
-                                </span>
                             </a>
 
                             {{-- Thanh toán --}}
@@ -123,9 +128,10 @@
                                 <span class="sidebar-text whitespace-nowrap">Trợ giúp</span>
                             </a>
 
-                            <a href="#" title="Quản lý User"
-                               class="nav-item flex items-center gap-3.5 px-3.5 py-2.5 rounded-lg text-[14px] font-medium transition-all hover:text-white hover:bg-zinc-800/60">
-                                <i class="fa-solid fa-users-gear w-5 text-center shrink-0"></i>
+                            @php $isManageUsersActive = request()->routeIs('admin.users*') && request('role') !== 'user'; @endphp
+                            <a href="{{ route('admin.users.index') }}" title="Quản lý User"
+                               class="nav-item flex items-center gap-3.5 px-3.5 py-2.5 rounded-lg text-[14px] font-medium transition-all {{ $isManageUsersActive ? 'bg-[#27272A] text-white border border-zinc-700/80 shadow-sm' : 'hover:text-white hover:bg-zinc-800/60' }}">
+                                <i class="fa-solid fa-users-gear w-5 text-center shrink-0 {{ $isManageUsersActive ? 'text-white' : '' }}"></i>
                                 <span class="sidebar-text whitespace-nowrap">Quản lý User</span>
                             </a>
                         </div>
