@@ -16,6 +16,7 @@ use App\Http\Controllers\OderController as AdminOrderController;
 use App\Http\Controllers\InventoryController as InventoryController;
 use App\Http\Controllers\ReviewController as AdminReviewController;
 use App\Http\Controllers\UserController as AdminUserController;
+use App\Http\Controllers\VoiceAgentController;
 
 Route::get('/', [HomeController::class,'index'])->name('home');
 
@@ -110,5 +111,10 @@ Route::middleware(['auth'])
     Route::post('/orders/{order}/review', [UserOrderController::class, 'review'])->name('orders.review');
 });
 
+
+// AI Shopping Assistant "Luxu"
+Route::post('/agent/command', [VoiceAgentController::class, 'command'])
+    ->middleware('throttle:30,1')
+    ->name('agent.command');
 
 require __DIR__.'/auth.php';

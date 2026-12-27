@@ -64,6 +64,8 @@
     <footer>
         {{ $footer ?? '' }}
     </footer>
+
+    @include('components.user.luxu-assistant')
 </body>
 
 </html>
