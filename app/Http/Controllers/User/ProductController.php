@@ -191,7 +191,7 @@ class ProductController extends Controller
             'name'       => $variant->product->name,
             'color'      => $variant->color,
             'size'       => $variant->size,
-            'price'      => $variant->price ?? $variant->product->base_price,
+            'price'      => $variant->effective_price,
             'image'      => $variant->imagevaraiant?->image_path,
             'quantity'   => $newQuantity,
         ];

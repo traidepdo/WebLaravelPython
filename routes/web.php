@@ -9,6 +9,7 @@ use App\Http\Controllers\User\CartController as CartController;
 use App\Http\Controllers\User\AddressController as UserAddressController;
 use App\Http\Controllers\User\OrderController as UserOrderController;
 use App\Http\Controllers\User\ProfileController as ProfileProfileController;
+use App\Http\Controllers\User\WishlistController as UserWishlistController;
 use App\Http\Controllers\CollectionController as CollectionController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\HomeController;
@@ -24,6 +25,7 @@ Route::get('/dashboard', function () {
     return view('dashboard');
 })->middleware(['auth', 'verified'])->name('dashboard');
 
+Route::view('/about', 'about')->name('about');
 
 Route::prefix('admin')
 ->name('admin.')
@@ -86,8 +88,7 @@ Route::view('/products', 'products')->name('view-products');
 // API lấy dữ liệu (gọi vào controller)
 Route::get('/api/products', [UserProductController::class, 'index'])->name('products.index');
 Route::get('/categories',  [CategoiesController::class,'index'])->name('category');
-Route::view('/product-detail','product-detail')->name('product-detail');
-Route::get('/product-detail/{slug}', [UserProductController::class,'getProductSlug'])->name('get-product-by-slug');
+Route::get('/product/{slug}', [UserProductController::class,'getProductSlug'])->name('get-product-by-slug');
 Route::middleware(['auth'])
 ->name('user.')
 ->group(function () {
@@ -109,6 +110,9 @@ Route::middleware(['auth'])
     Route::get('/orders/{order}', [UserOrderController::class, 'show'])->name('orders.show');
     Route::patch('/orders/{order}/cancel', [UserOrderController::class, 'cancel'])->name('orders.cancel');
     Route::post('/orders/{order}/review', [UserOrderController::class, 'review'])->name('orders.review');
+
+    Route::get('/wishlist', [UserWishlistController::class, 'index'])->name('wishlist.index');
+    Route::post('/wishlist/toggle', [UserWishlistController::class, 'toggle'])->name('wishlist.toggle');
 });
 
 

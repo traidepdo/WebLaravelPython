@@ -311,7 +311,26 @@
                                                     <dt class="text-zinc-400">Thương hiệu</dt>
                                                     <dd class="font-medium text-zinc-800">{{ $product->brand?->name ?? 'Không có' }}</dd>
                                                 </div>
+                                                <div>
+                                                    <dt class="text-zinc-400">Chất liệu</dt>
+                                                    <dd class="font-medium text-zinc-800">{{ $product->material ?: '-' }}</dd>
+                                                </div>
+                                                <div>
+                                                    <dt class="text-zinc-400">Phom dáng</dt>
+                                                    <dd class="font-medium text-zinc-800">{{ $product->fit ?: '-' }}</dd>
+                                                </div>
+                                                <div class="col-span-2">
+                                                    <dt class="text-zinc-400">Phong cách / Dịp mặc</dt>
+                                                    <dd class="font-medium text-zinc-800">{{ $product->style ?: '-' }}</dd>
+                                                </div>
                                             </dl>
+
+                                            @if ($product->care_instructions)
+                                                <div class="pt-2 border-t border-zinc-100">
+                                                    <p class="text-[11px] font-semibold uppercase text-zinc-400 mb-1">Hướng dẫn bảo quản</p>
+                                                    <p class="text-xs text-zinc-600 leading-relaxed">{{ $product->care_instructions }}</p>
+                                                </div>
+                                            @endif
 
                                             @if ($product->short_description)
                                                 <div class="pt-2 border-t border-zinc-100">
@@ -332,6 +351,10 @@
                                                     'sale_price',
                                                     'short_description',
                                                     'description',
+                                                    'material',
+                                                    'care_instructions',
+                                                    'style',
+                                                    'fit',
                                                     'meta_title',
                                                     'meta_description',
                                                     'is_active',
@@ -523,6 +546,36 @@
                 </div>
 
                 <div class="pt-3 border-t border-zinc-100 space-y-3">
+                    <p class="text-xs font-bold uppercase tracking-wider text-zinc-500">Chất liệu, Bảo quản &amp; Gợi ý ngữ nghĩa (RAG)</p>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-zinc-600 mb-1">Chất liệu (Material)</label>
+                            <input type="text" id="edit-material" maxlength="255"
+                                   placeholder="VD: Lụa tơ tằm 100%, Len cấu trúc..."
+                                   class="w-full text-sm border border-zinc-200 rounded-lg px-3 py-2 focus:border-zinc-900 focus:ring-1 focus:ring-zinc-900 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-zinc-600 mb-1">Phom dáng (Fit)</label>
+                            <input type="text" id="edit-fit" maxlength="100"
+                                   placeholder="VD: slim-fit, oversized, suông nhẹ"
+                                   class="w-full text-sm border border-zinc-200 rounded-lg px-3 py-2 focus:border-zinc-900 focus:ring-1 focus:ring-zinc-900 outline-none">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-zinc-600 mb-1">Phong cách / Dịp mặc (Style / Occasion)</label>
+                        <input type="text" id="edit-style" maxlength="255"
+                               placeholder="VD: tối giản, đi tiệc, công sở, mặc Tết"
+                               class="w-full text-sm border border-zinc-200 rounded-lg px-3 py-2 focus:border-zinc-900 focus:ring-1 focus:ring-zinc-900 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-zinc-600 mb-1">Hướng dẫn bảo quản (Care Instructions)</label>
+                        <textarea id="edit-care-instructions" rows="2"
+                                  placeholder="VD: Giặt tay nhẹ, không tẩy, ủi ở nhiệt độ thấp..."
+                                  class="w-full text-sm border border-zinc-200 rounded-lg px-3 py-2 focus:border-zinc-900 focus:ring-1 focus:ring-zinc-900 outline-none"></textarea>
+                    </div>
+                </div>
+
+                <div class="pt-3 border-t border-zinc-100 space-y-3">
                     <p class="text-xs font-bold uppercase tracking-wider text-zinc-500">Thông tin SEO</p>
                     <div>
                         <label class="block text-xs font-semibold text-zinc-600 mb-1">Meta Title</label>
@@ -606,6 +659,10 @@
             document.getElementById('edit-sale-price').value = product.sale_price ?? '';
             document.getElementById('edit-short-desc').value = product.short_description ?? '';
             document.getElementById('edit-desc').value = product.description ?? '';
+            document.getElementById('edit-material').value = product.material ?? '';
+            document.getElementById('edit-fit').value = product.fit ?? '';
+            document.getElementById('edit-style').value = product.style ?? '';
+            document.getElementById('edit-care-instructions').value = product.care_instructions ?? '';
             document.getElementById('edit-meta-title').value = product.meta_title ?? '';
             document.getElementById('edit-meta-desc').value = product.meta_description ?? '';
             document.getElementById('edit-is-active').checked = Boolean(product.is_active);
@@ -638,6 +695,10 @@
                 sale_price: salePriceVal !== '' ? Number(salePriceVal) : null,
                 short_description: document.getElementById('edit-short-desc').value.trim() || null,
                 description: document.getElementById('edit-desc').value.trim() || null,
+                material: document.getElementById('edit-material').value.trim() || null,
+                fit: document.getElementById('edit-fit').value.trim() || null,
+                style: document.getElementById('edit-style').value.trim() || null,
+                care_instructions: document.getElementById('edit-care-instructions').value.trim() || null,
                 meta_title: document.getElementById('edit-meta-title').value.trim() || null,
                 meta_description: document.getElementById('edit-meta-desc').value.trim() || null,
                 is_active: document.getElementById('edit-is-active').checked ? 1 : 0,

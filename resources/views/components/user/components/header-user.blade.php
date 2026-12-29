@@ -82,7 +82,7 @@
                 <span id="search-btn-text">Search</span>
             </button>
 
-            <a href="#"
+            <a href="{{ route('user.wishlist.index') }}"
                 class="hidden md:flex items-center gap-1 text-on-surface-variant hover:text-primary transition-colors text-label-md font-label-md">
                 <span class="material-symbols-outlined text-base">favorite</span>
                 <span>Wishlist</span>

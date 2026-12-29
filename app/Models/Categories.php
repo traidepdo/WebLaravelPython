@@ -20,4 +20,7 @@ class Categories extends Model
     public function product(): HasMany{
     return $this->hasMany(Product::class,'product_id');
     }
+    public function products(): HasMany{
+        return $this->hasMany(Product::class, 'category_id');
+    }
 }

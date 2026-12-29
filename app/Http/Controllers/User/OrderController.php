@@ -176,7 +176,7 @@ class OrderController extends Controller
                         throw new \RuntimeException("Sản phẩm \"{$variant->product->name}\" chỉ còn {$variant->stock} trong kho.");
                     }
 
-                    $unitPrice = (float) ($variant->price ?? $variant->product->sale_price ?? $variant->product->base_price);
+                    $unitPrice = $variant->effective_price;
                     $lineTotal = $unitPrice * $quantity;
                     $subtotal += $lineTotal;
 

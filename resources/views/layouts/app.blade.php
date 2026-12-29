@@ -66,6 +66,57 @@
     </footer>
 
     @include('components.user.luxu-assistant')
+
+    <script>
+        document.addEventListener('click', async (e) => {
+            const btn = e.target.closest('.btn-toggle-wishlist');
+            if (!btn) return;
+            e.preventDefault();
+            e.stopPropagation();
+
+            const productId = Number(btn.dataset.productId);
+            if (!productId) return;
+
+            btn.disabled = true;
+            try {
+                const res = await fetch("{{ route('user.wishlist.toggle') }}", {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content || '',
+                    },
+                    body: JSON.stringify({ product_id: productId }),
+                });
+
+                if (res.status === 401) {
+                    window.location.href = "{{ route('login') }}";
+                    return;
+                }
+
+                const data = await res.json();
+                if (res.ok) {
+                    const icon = btn.querySelector('.material-symbols-outlined');
+                    btn.dataset.wishlisted = data.wishlisted ? '1' : '0';
+                    btn.title = data.wishlisted ? 'Bỏ yêu thích' : 'Thêm vào yêu thích';
+                    if (icon) {
+                        icon.classList.toggle('text-error', data.wishlisted);
+                        icon.classList.toggle('text-primary', !data.wishlisted);
+                        icon.style.fontVariationSettings = `'FILL' ${data.wishlisted ? 1 : 0}`;
+                    }
+                    if (!data.wishlisted && document.getElementById('wishlist-grid')) {
+                        btn.closest('[data-product-card]')?.remove();
+                    }
+                } else {
+                    alert(data?.message || 'Không thể cập nhật yêu thích.');
+                }
+            } catch (err) {
+                alert('Lỗi kết nối khi cập nhật yêu thích.');
+            } finally {
+                btn.disabled = false;
+            }
+        });
+    </script>
 </body>
 
 </html>

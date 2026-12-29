@@ -51,10 +51,61 @@
                             </div>
 
                             <div>
-                                <label for="description" class="block text-sm font-medium text-gray-700 mb-1">Mô tả sản phẩm</label>
-                                <textarea id="description" name="description" rows="3"
-                                    placeholder="Nhập mô tả chi tiết chất liệu, kiểu dáng..."
+                                <label for="short_description" class="block text-sm font-medium text-gray-700 mb-1">Mô tả ngắn (1–2 câu)</label>
+                                <textarea id="short_description" name="short_description" rows="2"
+                                    placeholder="Tóm tắt ngắn gọn hiển thị ở đầu trang chi tiết..."
                                     class="w-full px-3.5 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+                            </div>
+
+                            <div>
+                                <label for="description" class="block text-sm font-medium text-gray-700 mb-1">Mô tả chi tiết</label>
+                                <textarea id="description" name="description" rows="3"
+                                    placeholder="Mô tả chi tiết kiểu dáng, câu chuyện thiết kế..."
+                                    class="w-full px-3.5 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-gray-100">
+                                <div>
+                                    <label for="material" class="block text-sm font-medium text-gray-700 mb-1">Chất liệu (Material)</label>
+                                    <input type="text" id="material" name="material" maxlength="255"
+                                        placeholder="VD: Lụa tơ tằm 100%, Len cấu trúc..."
+                                        class="w-full px-3.5 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                </div>
+                                <div>
+                                    <label for="fit" class="block text-sm font-medium text-gray-700 mb-1">Phom dáng (Fit)</label>
+                                    <input type="text" id="fit" name="fit" maxlength="100"
+                                        placeholder="VD: slim-fit, oversized, suông nhẹ"
+                                        class="w-full px-3.5 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                </div>
+                            </div>
+
+                            <div>
+                                <label for="style" class="block text-sm font-medium text-gray-700 mb-1">Phong cách / Dịp mặc (Style / Occasion)</label>
+                                <input type="text" id="style" name="style" maxlength="255"
+                                    placeholder="VD: tối giản, đi tiệc, công sở, mặc Tết"
+                                    class="w-full px-3.5 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            </div>
+
+                            <div>
+                                <label for="care_instructions" class="block text-sm font-medium text-gray-700 mb-1">Hướng dẫn bảo quản (Care Instructions)</label>
+                                <textarea id="care_instructions" name="care_instructions" rows="2"
+                                    placeholder="VD: Giặt tay nhẹ, không tẩy, ủi ở nhiệt độ thấp..."
+                                    class="w-full px-3.5 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+                            </div>
+
+                            <div class="grid grid-cols-1 gap-3 pt-2 border-t border-gray-100">
+                                <div>
+                                    <label for="meta_title" class="block text-sm font-medium text-gray-700 mb-1">SEO Meta Title</label>
+                                    <input type="text" id="meta_title" name="meta_title" maxlength="255"
+                                        placeholder="Tiêu đề hiển thị trên Google..."
+                                        class="w-full px-3.5 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                </div>
+                                <div>
+                                    <label for="meta_description" class="block text-sm font-medium text-gray-700 mb-1">SEO Meta Description</label>
+                                    <textarea id="meta_description" name="meta_description" rows="2" maxlength="500"
+                                        placeholder="Mô tả ngắn gọn chuẩn SEO (tối đa 500 ký tự)..."
+                                        class="w-full px-3.5 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+                                </div>
                             </div>
                         </div>
 
@@ -268,7 +319,14 @@
             formData.append('name', document.getElementById('name').value.trim());
             formData.append('sku', document.getElementById('sku').value.trim());
             formData.append('category_id', document.getElementById('category_id').value);
+            formData.append('short_description', document.getElementById('short_description').value.trim());
             formData.append('description', document.getElementById('description').value);
+            formData.append('material', document.getElementById('material').value.trim());
+            formData.append('fit', document.getElementById('fit').value.trim());
+            formData.append('style', document.getElementById('style').value.trim());
+            formData.append('care_instructions', document.getElementById('care_instructions').value.trim());
+            formData.append('meta_title', document.getElementById('meta_title').value.trim());
+            formData.append('meta_description', document.getElementById('meta_description').value.trim());
             formData.append('base_price', document.getElementById('base_price').value);
             formData.append('sale_price', document.getElementById('sale_price').value);
             formData.append('status', document.getElementById('status').value);

@@ -31,147 +31,14 @@
         </script>
     </x-slot:seo>
     <x-slot:head>
-        <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
         <link
             href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..900;1,6..96,400..900&amp;family=Inter:wght@300;400;500;600&amp;display=swap"
             rel="stylesheet" />
         <link
             href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
             rel="stylesheet" />
-        <link
-            href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
-            rel="stylesheet" />
-        <script id="tailwind-config">
-            tailwind.config = {
-                darkMode: "class",
-                theme: {
-                    extend: {
-                        "colors": {
-                            "surface-container-low": "#f6f3f2",
-                            "background": "#fcf9f8",
-                            "surface-container-high": "#eae7e7",
-                            "on-tertiary": "#ffffff",
-                            "primary-fixed": "#e5e2e1",
-                            "on-primary-fixed": "#1c1b1b",
-                            "secondary-container": "#e0e5cc",
-                            "primary": "#000000",
-                            "on-tertiary-container": "#848482",
-                            "inverse-on-surface": "#f3f0f0",
-                            "on-secondary-fixed-variant": "#444937",
-                            "on-error": "#ffffff",
-                            "surface-variant": "#e4e2e1",
-                            "on-primary-container": "#858383",
-                            "secondary": "#5c614d",
-                            "on-error-container": "#93000a",
-                            "tertiary": "#000000",
-                            "inverse-surface": "#303030",
-                            "tertiary-fixed-dim": "#c7c6c4",
-                            "on-surface-variant": "#444748",
-                            "outline-variant": "#c4c7c7",
-                            "on-primary-fixed-variant": "#474746",
-                            "error": "#ba1a1a",
-                            "error-container": "#ffdad6",
-                            "inverse-primary": "#c8c6c5",
-                            "primary-fixed-dim": "#c8c6c5",
-                            "secondary-fixed": "#e0e5cc",
-                            "surface": "#fcf9f8",
-                            "on-tertiary-fixed": "#1b1c1a",
-                            "tertiary-container": "#1b1c1a",
-                            "surface-dim": "#dcd9d9",
-                            "on-surface": "#1b1c1c",
-                            "on-background": "#1b1c1c",
-                            "surface-tint": "#5f5e5e",
-                            "surface-container": "#f0eded",
-                            "outline": "#747878",
-                            "on-secondary-container": "#626753",
-                            "surface-container-lowest": "#ffffff",
-                            "primary-container": "#1c1b1b",
-                            "secondary-fixed-dim": "#c4c9b1",
-                            "tertiary-fixed": "#e3e2df",
-                            "on-tertiary-fixed-variant": "#464745",
-                            "surface-bright": "#fcf9f8",
-                            "on-secondary": "#ffffff",
-                            "on-secondary-fixed": "#191d0e",
-                            "surface-container-highest": "#e4e2e1",
-                            "on-primary": "#ffffff"
-                        },
-                        "borderRadius": {
-                            "DEFAULT": "0.25rem",
-                            "lg": "0.5rem",
-                            "xl": "0.75rem",
-                            "full": "9999px"
-                        },
-                        "spacing": {
-                            "gutter": "2rem",
-                            "space-lg": "4rem",
-                            "space-xs": "0.5rem",
-                            "space-xl": "8rem",
-                            "space-sm": "1rem",
-                            "margin": "3rem",
-                            "space-md": "2rem"
-                        },
-                        "fontFamily": {
-                            "headline-xl": ["Bodoni Moda"],
-                            "headline-md": ["Bodoni Moda"],
-                            "headline-lg-mobile": ["Bodoni Moda"],
-                            "label-sm": ["Inter"],
-                            "label-md": ["Inter"],
-                            "body-lg": ["Inter"],
-                            "headline-sm": ["Bodoni Moda"],
-                            "headline-lg": ["Bodoni Moda"],
-                            "body-sm": ["Inter"],
-                            "body-md": ["Inter"]
-                        },
-                        "fontSize": {
-                            "headline-xl": ["56px", {
-                                "lineHeight": "64px",
-                                "letterSpacing": "-0.02em",
-                                "fontWeight": "400"
-                            }],
-                            "headline-md": ["28px", {
-                                "lineHeight": "36px",
-                                "fontWeight": "400"
-                            }],
-                            "headline-lg-mobile": ["32px", {
-                                "lineHeight": "40px",
-                                "fontWeight": "400"
-                            }],
-                            "label-sm": ["10px", {
-                                "lineHeight": "14px",
-                                "letterSpacing": "0.08em",
-                                "fontWeight": "500"
-                            }],
-                            "label-md": ["12px", {
-                                "lineHeight": "16px",
-                                "letterSpacing": "0.05em",
-                                "fontWeight": "500"
-                            }],
-                            "body-lg": ["16px", {
-                                "lineHeight": "24px",
-                                "fontWeight": "400"
-                            }],
-                            "headline-sm": ["20px", {
-                                "lineHeight": "28px",
-                                "fontWeight": "400"
-                            }],
-                            "headline-lg": ["40px", {
-                                "lineHeight": "48px",
-                                "letterSpacing": "-0.01em",
-                                "fontWeight": "400"
-                            }],
-                            "body-sm": ["12px", {
-                                "lineHeight": "18px",
-                                "fontWeight": "400"
-                            }],
-                            "body-md": ["14px", {
-                                "lineHeight": "22px",
-                                "fontWeight": "400"
-                            }]
-                        }
-                    }
-                }
-            }
-        </script>
         <script src="{{ asset('js/user/header.js') }}"></script>
     </x-slot:head>
     <x-slot:header>
@@ -193,12 +60,12 @@
                     <h1 class="font-headline-xl text-headline-lg-mobile md:text-headline-xl text-primary max-w-2xl">The
                         Architecture of Silence</h1>
                 </div>
-                <div class="flex items-center gap-space-sm">
+                {{-- <div class="flex items-center gap-space-sm">
                     <a class="bg-primary text-on-primary px-space-md py-3 text-label-md font-label-md uppercase tracking-wider hover:bg-surface-tint transition-colors"
                         href="#collection">
                         Explore Collection
                     </a>
-                </div>
+                </div> --}}
             </div>
         </section>
         <!-- Seasonal Collection Highlights -->
@@ -273,45 +140,25 @@
                         Categories</h2>
                 </div>
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-space-md">
-                    <a class="group relative block bg-surface aspect-[3/4] overflow-hidden" href="#">
-                        <div class="absolute inset-0 bg-cover bg-center transition-transform duration-500 group-hover:scale-105"
-                            data-alt="An editorial lookbook image featuring luxury ready-to-wear apparel displayed in a serene minimalist gallery setting with vast expanses of warm white concrete and diffused natural daylight. The garments showcase exquisite draping and immaculate tailoring in an understated color palette."
-                            style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuCW1xUf0vOfdSe7AtMhPUtHXmW6-ewuNg5NKI8tm8TBjYO7FtM9fuUI-YVogjl-5oOsH51ubqc3eIbeltFiSgmtPZTAolW1SU75O4tx_AjzvFkp3QYGwpUkDmOW6kVwMsVZj9klVjMv5AzUL25Ehg7r9bjbnIsk2Q4ttzOCgAYnwY3-P1Oh6qKrguAq4Cn-Fm0nj5flATL20f69yJmz1yXTntsJmf3kky0jANkz0UMi')">
-                        </div>
-                        <div
-                            class="absolute inset-0 bg-gradient-to-t from-background/90 via-transparent to-transparent flex flex-col justify-end p-space-md">
-                            <h3 class="font-headline-md text-headline-sm text-primary mb-1">Ready-to-Wear</h3>
-                            <span class="text-label-md font-label-md text-on-surface-variant">Explore Line</span>
-                        </div>
-                    </a>
-                    <a class="group relative block bg-surface aspect-[3/4] overflow-hidden" href="#">
-                        <div class="absolute inset-0 bg-cover bg-center transition-transform duration-500 group-hover:scale-105"
-                            data-alt="A sophisticated outerwear showcase featuring a structured charcoal wool coat hanging in an immaculate minimalist interior space. The background consists of exposed micro-concrete walls and soft gallery lighting that accentuates the premium fabric grain and flawless construction."
-                            style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuDuQIs3UtU1neVsXFOALy2eivJ5Tvd-hpTp2Mzd_lYsinTgSQgnfNun3vCo7aBX94JyDMCAPsSCOiD6Jv0JPfdx5J2I9l5vSk578sBYIiCPTrynRRKmfXsNKrWA26xXvS1AUk6Qru3gyojS3qxuhyoPPujRJu21TAP4p34hkKQW7P5kgYH9QDzQzRKxOzWWeEHn8OFX8PKGBUSDZNvvI9vA8BJVJ7-LuiGvtgTo5Xcd')">
-                        </div>
-                        <div
-                            class="absolute inset-0 bg-gradient-to-t from-background/90 via-transparent to-transparent flex flex-col justify-end p-space-md">
-                            <h3 class="font-headline-md text-headline-sm text-primary mb-1">Outerwear</h3>
-                            <span class="text-label-md font-label-md text-on-surface-variant">Explore Line</span>
-                        </div>
-                    </a>
-                    <a class="group relative block bg-surface aspect-[3/4] overflow-hidden" href="#">
-                        <div class="absolute inset-0 bg-cover bg-center transition-transform duration-500 group-hover:scale-105"
-                            data-alt="A curated display of high-fashion leather accessories including a minimalist black calfskin tote bag and sleek sterling silver hardware arranged neatly on an authentic travertine stone plinth. The lighting is pristine and high-key, highlighting the exceptional material quality and quiet luxury aesthetic."
-                            style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuDuXVTDUJ3B615xNKof-eKrWClTQJ2g514fvQlwPND_P0Mq18n04cjp2GDPKduu3hOvBUIhkeobrZ6EU2PeZ8TaWS_dYx_yaFsAFyqQoPAlV032tD4f3CuDVd0fEcI_FYr8CKj6UVlcCunlJNM7x7SduiPV6Fa_0k9EJWJ3OXdDdTsvEDYnV0FQ8b_xqsJpOyeFZnVvxKyoEesH_IzhWf9zeSqLbUudboo71HcbOrif')">
-                        </div>
-                        <div
-                            class="absolute inset-0 bg-gradient-to-t from-background/90 via-transparent to-transparent flex flex-col justify-end p-space-md">
-                            <h3 class="font-headline-md text-headline-sm text-primary mb-1">Accessories</h3>
-                            <span class="text-label-md font-label-md text-on-surface-variant">Explore Line</span>
-                        </div>
-                    </a>
+                    @foreach ($categories as $category)
+                        <a class="group relative block bg-surface aspect-[3/4] overflow-hidden" href="#">
+                            <div class="absolute inset-0 bg-cover bg-center transition-transform duration-500 group-hover:scale-105"
+                                data-alt="An editorial lookbook image featuring luxury ready-to-wear apparel displayed in a serene minimalist gallery setting with vast expanses of warm white concrete and diffused natural daylight. The garments showcase exquisite draping and immaculate tailoring in an understated color palette."
+                                style="background-image: url('{{  asset('storage/' . $category->image)  }}')">
+                            </div>
+                            <div
+                                class="absolute inset-0 bg-gradient-to-t from-background/90 via-transparent to-transparent flex flex-col justify-end p-space-md">
+                                <h3 class="font-headline-md text-headline-sm text-primary mb-1">{{ $category->name }}</h3>
+                                <span class="text-label-md font-label-md text-on-surface-variant">Explore Line</span>
+                            </div>
+                        </a>   
+                    @endforeach
                 </div>
             </div>
         </section>
         <!-- Trending Pieces -->
         <section
-            class="snap-start h-[calc(100vh-4rem)] overflow-hidden flex flex-col justify-center max-w-7xl mx-auto px-gutter pt-20 pb-8">
+            class="snap-start min-h-[calc(100vh-4rem)] flex flex-col justify-center max-w-7xl mx-auto px-gutter py-12">
             <div class="flex justify-between items-end mb-space-lg">
                 <div>
                     <span
@@ -326,23 +173,8 @@
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-space-md">
                 @foreach ($productTrend as $product)
-                    <div class="group cursor-pointer">
-                        <div class="aspect-[3/4] bg-surface-container-low mb-space-sm relative overflow-hidden">
-                            @if ($product->primaryimage?->image_path)
-                                <div class="absolute inset-0 bg-cover bg-center transition-transform duration-500 group-hover:scale-105"
-                                    style="background-image: url('{{ asset('storage/' . $product->primaryimage->image_path) }}')">
-                                </div>
-                            @else
-                                <div class="absolute inset-0 bg-zinc-200 flex items-center justify-center text-zinc-500 text-xs font-medium uppercase tracking-widest">
-                                    No Image
-                                </div>
-                            @endif
-                        </div>
-                        <h4 class="font-body-lg text-primary mb-1">{{  $product->name  }}</h4>
-                        <span class="text-body-sm text-on-surface-variant">{{  $product->base_price  }}</span>
-                    </div>
+                    <x-user.product-card :product="$product" :is-wishlisted="in_array($product->id, $wishlistIds ?? [], true)" />
                 @endforeach
-                
             </div>
         </section>
         <!-- Immersive Brand Story Section -->

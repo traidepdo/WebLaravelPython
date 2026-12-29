@@ -141,11 +141,39 @@
                                      alt="{{ $item['name'] }}">
 
                                 <div class="flex-1">
+                                    @php
+                                        $itemBasePrice = (float) ($item['base_price'] ?? $item['price']);
+                                        $itemSalePrice = (float) $item['price'];
+                                        $hasSale = $itemBasePrice > $itemSalePrice;
+                                    @endphp
                                     <div class="flex justify-between gap-4">
-                                        <h3 class="text-body-lg font-medium text-primary">{{ $item['name'] }}</h3>
-                                        <span class="item-total text-body-lg font-medium whitespace-nowrap">
-                                            {{ number_format($item['price'] * $item['quantity'], 0, ',', '.') }} VND
-                                        </span>
+                                        <div>
+                                            <h3 class="text-body-lg font-medium text-primary">{{ $item['name'] }}</h3>
+                                            <div class="mt-0.5 flex items-center gap-2 text-body-sm">
+                                                @if ($hasSale)
+                                                    <span class="text-on-surface-variant line-through">
+                                                        {{ number_format($itemBasePrice, 0, ',', '.') }} VND
+                                                    </span>
+                                                    <span class="font-medium text-error">
+                                                        {{ number_format($itemSalePrice, 0, ',', '.') }} VND
+                                                    </span>
+                                                @else
+                                                    <span class="text-on-surface-variant">
+                                                        {{ number_format($itemSalePrice, 0, ',', '.') }} VND
+                                                    </span>
+                                                @endif
+                                            </div>
+                                        </div>
+                                        <div class="text-right whitespace-nowrap">
+                                            @if ($hasSale)
+                                                <span class="item-base-total block text-body-sm text-on-surface-variant line-through">
+                                                    {{ number_format($itemBasePrice * $item['quantity'], 0, ',', '.') }} VND
+                                                </span>
+                                            @endif
+                                            <span class="item-total text-body-lg font-medium {{ $hasSale ? 'text-error' : '' }}">
+                                                {{ number_format($itemSalePrice * $item['quantity'], 0, ',', '.') }} VND
+                                            </span>
+                                        </div>
                                     </div>
 
                                     <p class="text-body-sm text-on-surface-variant mt-1 flex items-center gap-2">
@@ -505,6 +533,10 @@
 
                     qtyEl.textContent = res.data.quantity;
                     if (itemTotalEl) itemTotalEl.textContent = formatVND(res.data.item_total);
+                    const itemBaseTotalEl = itemEl.querySelector('.item-base-total');
+                    if (itemBaseTotalEl && res.data.item_base_total !== undefined) {
+                        itemBaseTotalEl.textContent = formatVND(res.data.item_base_total);
+                    }
                     itemEl.dataset.stock = res.data.stock;
                     syncTotals(res.data);
                 }

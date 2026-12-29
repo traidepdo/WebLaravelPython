@@ -69,6 +69,16 @@ class AppServiceProvider extends ServiceProvider
 
             $view->with(compact('filterCategories', 'filterBrands', 'filterCollections', 'filterSizes', 'filterColors'));
         });
+        View::composer('index', function ($view) {
+            $categories = CategoriesModel::withCount('products')
+                ->orderByDesc('products_count')
+                ->take(3)
+                ->get();
+
+            $view->with('categories', $categories);
+        });
+
+
 
     }
 }

@@ -6,6 +6,7 @@ use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Product;
 use App\Models\ProductVariant;
+use App\Services\RagService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -15,13 +16,27 @@ use Illuminate\Support\Str;
 
 class VoiceAgentController extends Controller
 {
+    public function __construct(
+        private readonly RagService $ragService
+    ) {}
+
     public function command(Request $request): JsonResponse
     {
         $validated = $request->validate([
             'message' => ['required', 'string', 'max:500'],
+            'context' => ['nullable', 'array'],
+            'context.path' => ['nullable', 'string', 'max:255'],
+            'context.query' => ['nullable', 'string', 'max:255'],
+            'context.title' => ['nullable', 'string', 'max:255'],
+            'context.search_keyword' => ['nullable', 'string', 'max:150'],
+            'context.product_id' => ['nullable', 'integer'],
+            'context.product_name' => ['nullable', 'string', 'max:255'],
         ]);
 
         $userMessage = trim($validated['message']);
+        $pageContext = $validated['context'] ?? [];
+        $currentProduct = $this->resolveCurrentProduct($pageContext);
+
         $apiKey = (string) config('services.gemini.api_key', '');
         $model = (string) config('services.gemini.model', 'gemini-3.5-flash-lite');
 
@@ -51,7 +66,13 @@ class VoiceAgentController extends Controller
         $history = $request->session()->get('luxu_history', []);
         $lastProducts = $request->session()->get('luxu_last_products', []);
 
-        $systemInstruction = $this->buildSystemInstruction($request, $lastProducts, $pendingOrder);
+        $systemInstruction = $this->buildSystemInstruction(
+            $request,
+            $lastProducts,
+            $pendingOrder,
+            $pageContext,
+            $currentProduct
+        );
 
         $contents = [];
         foreach (array_slice($history, -8) as $turn) {
@@ -127,7 +148,7 @@ class VoiceAgentController extends Controller
             $fnName = (string) ($functionCall['name'] ?? '');
             $fnArgs = is_array($functionCall['args'] ?? null) ? $functionCall['args'] : [];
 
-            $toolResult = $this->executeFunction($request, $fnName, $fnArgs);
+            $toolResult = $this->executeFunction($request, $fnName, $fnArgs, $currentProduct);
             $responseProducts = $toolResult['products'] ?? [];
             $actions = $toolResult['actions'] ?? [];
             $pendingSummary = $toolResult['pending_order'] ?? null;
@@ -198,12 +219,61 @@ class VoiceAgentController extends Controller
         ]);
     }
 
-    private function buildSystemInstruction(Request $request, array $lastProducts, ?array $pendingOrder): string
+    private function resolveCurrentProduct(array $context): ?Product
     {
+        $with = ['variants' => fn ($q) => $q->where('is_active', true)->where('stock', '>', 0)];
+
+        if (!empty($context['product_id'])) {
+            return Product::query()
+                ->where('is_active', true)
+                ->with($with)
+                ->find((int) $context['product_id']);
+        }
+
+        // Tự bắt slug từ URL dạng /products/{slug} hoặc /product/{slug}
+        $path = trim((string) ($context['path'] ?? ''), '/');
+        if (preg_match('#^products?/([^/]+)$#', $path, $matches)) {
+            return Product::query()
+                ->where('is_active', true)
+                ->where('slug', $matches[1])
+                ->with($with)
+                ->first();
+        }
+
+        return null;
+    }
+
+    private function buildSystemInstruction(
+        Request $request,
+        array $lastProducts,
+        ?array $pendingOrder,
+        array $pageContext = [],
+        ?Product $currentProduct = null
+    ): string {
         $user = $request->user();
         $userInfo = $user
             ? "Khách hàng đã đăng nhập: {$user->name}."
             : 'Khách hàng chưa đăng nhập (không thể thêm giỏ hàng hoặc đặt hàng, hãy nhắc đăng nhập).';
+
+        $contextLines = [];
+        if (!empty($pageContext['path'])) {
+            $contextLines[] = "URL hiện tại: {$pageContext['path']}" . ($pageContext['query'] ?? '');
+        }
+        if (!empty($pageContext['search_keyword'])) {
+            $contextLines[] = "Khách đang lọc/tìm theo từ khoá: {$pageContext['search_keyword']}";
+        }
+        if ($currentProduct) {
+            $variantsInfo = $currentProduct->variants->map(function ($v) use ($currentProduct) {
+                $price = number_format((float) ($v->price ?? $currentProduct->sale_price ?? $currentProduct->base_price), 0, ',', '.');
+                return "màu {$v->color} / size {$v->size} (còn {$v->stock}, giá {$price} VND)";
+            })->implode('; ');
+
+            $contextLines[] = "Khách ĐANG XEM chi tiết sản phẩm: {$currentProduct->name} (product_id={$currentProduct->id}). Phân loại còn hàng: " . ($variantsInfo ?: 'hết hàng');
+        }
+
+        $contextText = !empty($contextLines)
+            ? "\nNgữ cảnh trang khách đang xem:\n- " . implode("\n- ", $contextLines)
+            : '';
 
         $lastListText = '';
         if (!empty($lastProducts)) {
@@ -225,10 +295,12 @@ Bạn là "Luxu" — trợ lý mua sắm AI thân thiện, ngắn gọn của c�
 Luôn trả lời bằng tiếng Việt tự nhiên, lịch sự, không dùng HTML hoặc markdown phức tạp.
 Quy tắc:
 - {$userInfo}
-- Chỉ sử dụng dữ liệu thật từ kết quả các hàm (functionResponse). Tuyệt đối không tự bịa giá hoặc tên sản phẩm.
+- Chỉ sử dụng dữ liệu thật từ kết quả các hàm (functionResponse) hoặc từ ngữ cảnh trang hiện tại. Tuyệt đối không tự bịa giá hoặc tên sản phẩm.
+- Khi khách nói "cái này", "mẫu này", "áo này", "sản phẩm này" và có sản phẩm đang xem trong ngữ cảnh trang, hãy dùng trực tiếp product_id của sản phẩm đó.
 - Khi khách nói "cái đầu tiên", "số 1", "cái thứ 2"... hãy dùng product_index tương ứng (1, 2, ...).
 - KHÔNG bao giờ tự tạo đơn hàng nếu khách chưa nói hoặc bấm "xác nhận". Luôn gọi place_order với confirmed=false trước để hiện tóm tắt.
 - Phương thức thanh toán hiện tại là COD (thanh toán khi nhận hàng).
+{$contextText}
 {$lastListText}
 {$pendingText}
 PROMPT;
@@ -237,6 +309,17 @@ PROMPT;
     private function functionDeclarations(): array
     {
         return [
+            [
+                'name' => 'answer_knowledge',
+                'description' => 'Tra cứu kiến thức cửa hàng (RAG): chính sách giao hàng, đổi trả, đổi size, thanh toán COD, giờ mở cửa, hướng dẫn giặt ủi bảo quản vải, bảng chọn size.',
+                'parameters' => [
+                    'type' => 'OBJECT',
+                    'properties' => [
+                        'question' => ['type' => 'STRING', 'description' => 'Câu hỏi của khách hàng cần tra cứu trong kho kiến thức'],
+                    ],
+                    'required' => ['question'],
+                ],
+            ],
             [
                 'name' => 'search_products',
                 'description' => 'Tìm kiếm sản phẩm trong cửa hàng theo từ khoá, danh mục, màu sắc, size hoặc khoảng giá.',
@@ -303,12 +386,17 @@ PROMPT;
         ];
     }
 
-    private function executeFunction(Request $request, string $name, array $args): array
-    {
+    private function executeFunction(
+        Request $request,
+        string $name,
+        array $args,
+        ?Product $currentProduct = null
+    ): array {
         return match ($name) {
+            'answer_knowledge' => $this->handleAnswerKnowledge($args),
             'search_products' => $this->handleSearchProducts($request, $args),
             'suggest_products' => $this->handleSuggestProducts($request, $args),
-            'add_to_cart' => $this->handleAddToCart($request, $args),
+            'add_to_cart' => $this->handleAddToCart($request, $args, $currentProduct),
             'fill_checkout' => $this->handleFillCheckout($request, $args),
             'place_order' => $this->handlePlaceOrder($request, $args),
             default => [
@@ -316,6 +404,41 @@ PROMPT;
                 'fallback_reply' => 'Xin lỗi, Luxu chưa hỗ trợ thao tác đó.',
             ],
         };
+    }
+
+    private function handleAnswerKnowledge(array $args): array
+    {
+        $question = trim((string) ($args['question'] ?? ''));
+        if ($question === '') {
+            return [
+                'summary' => ['found' => 0, 'chunks' => []],
+                'fallback_reply' => 'Bạn có thể nói rõ câu hỏi về chính sách, size hoặc bảo quản vải được không?',
+            ];
+        }
+
+        $chunks = $this->ragService->search($question, 4, 0.55);
+
+        if ($chunks->isEmpty()) {
+            return [
+                'summary' => ['found' => 0, 'chunks' => []],
+                'fallback_reply' => 'Hiện Luxu chưa tìm thấy thông tin chính xác về câu hỏi này trong tài liệu cửa hàng.',
+            ];
+        }
+
+        $contextList = $chunks->map(fn ($c) => [
+            'type' => $c->source_type,
+            'title' => $c->title,
+            'content' => $c->content,
+            'score' => round((float) $c->score, 3),
+        ])->values()->all();
+
+        return [
+            'summary' => [
+                'found' => count($contextList),
+                'context' => $contextList,
+            ],
+            'fallback_reply' => $contextList[0]['content'],
+        ];
     }
 
     private function handleSearchProducts(Request $request, array $args): array
@@ -340,12 +463,27 @@ PROMPT;
         $data = $v->validated();
         $limit = (int) ($data['limit'] ?? 4);
 
+        // HYBRID: ưu tiên kết hợp RAG semantic search cho product_id rồi lọc lại bằng SQL thật
+        $semanticIds = [];
+        if (!empty($data['keyword'])) {
+            $ragMatches = $this->ragService->search($data['keyword'], 6, 0.55, 'product');
+            $semanticIds = $ragMatches->pluck('source_id')->filter()->values()->all();
+        }
+
         $query = Product::query()
             ->where('is_active', true)
             ->with(['primaryImage', 'variants' => fn ($q) => $q->where('is_active', true)->where('stock', '>', 0)]);
 
-        if (!empty($data['keyword'])) {
-            $query->where('name', 'ilike', '%' . $data['keyword'] . '%');
+        if (!empty($semanticIds)) {
+            $query->whereIn('id', $semanticIds);
+        } elseif (!empty($data['keyword'])) {
+            $kw = $data['keyword'];
+            $query->where(function ($q) use ($kw) {
+                $q->where('name', 'ilike', '%' . $kw . '%')
+                    ->orWhere('material', 'ilike', '%' . $kw . '%')
+                    ->orWhere('style', 'ilike', '%' . $kw . '%')
+                    ->orWhere('fit', 'ilike', '%' . $kw . '%');
+            });
         }
         if (!empty($data['category'])) {
             $cat = $data['category'];
@@ -458,7 +596,7 @@ PROMPT;
         ];
     }
 
-    private function handleAddToCart(Request $request, array $args): array
+    private function handleAddToCart(Request $request, array $args, ?Product $currentProduct = null): array
     {
         if (!$request->user()) {
             return [
@@ -491,6 +629,10 @@ PROMPT;
             $lastProducts = $request->session()->get('luxu_last_products', []);
             $idx = (int) $data['product_index'] - 1;
             $productId = $lastProducts[$idx]['id'] ?? null;
+        }
+
+        if (!$productId && $currentProduct) {
+            $productId = $currentProduct->id;
         }
 
         if (!$productId) {
@@ -531,7 +673,7 @@ PROMPT;
             ];
         }
 
-        $unitPrice = (float) ($variant->price ?? $variant->product->sale_price ?? $variant->product->base_price);
+        $unitPrice = $variant->effective_price;
 
         $cart[$key] = [
             'variant_id' => $variant->id,
@@ -690,7 +832,7 @@ PROMPT;
                         throw new \RuntimeException("Sản phẩm \"{$variant->product->name}\" chỉ còn {$variant->stock} trong kho.");
                     }
 
-                    $unitPrice = (float) ($variant->price ?? $variant->product->sale_price ?? $variant->product->base_price);
+                    $unitPrice = $variant->effective_price;
                     $lineTotal = $unitPrice * $quantity;
                     $subtotal += $lineTotal;
 

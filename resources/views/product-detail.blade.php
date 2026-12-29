@@ -1,207 +1,54 @@
 <x-app-layout>
+    @php
+        $pageSiteName = config('app.name', 'LUXE');
+        $hasProduct = isset($product) && $product;
+        $seoTitle = $hasProduct
+            ? ($product->meta_title ?: $product->name . ' | ' . $pageSiteName)
+            : 'Chi tiết sản phẩm | ' . $pageSiteName;
+        $seoDescription = $hasProduct
+            ? ($product->meta_description ?: \Illuminate\Support\Str::limit(strip_tags($product->short_description ?: $product->description ?: $product->name), 160))
+            : 'Xem chi tiết sản phẩm thời trang tối giản cao cấp tại ' . $pageSiteName . '.';
+        $seoImage = $hasProduct && $product->primaryImage?->image_path
+            ? (str_starts_with($product->primaryImage->image_path, 'http') ? $product->primaryImage->image_path : asset('storage/' . $product->primaryImage->image_path))
+            : 'https://dolong.com.vn/wp-content/uploads/2024/11/HDD_8323-scaled.jpg';
+        $seoCanonical = $hasProduct ? route('get-product-by-slug', ['slug' => $product->slug]) : url()->current();
+        $seoPrice = $hasProduct ? (float) ($product->sale_price ?: $product->base_price) : 0;
+        $inStock = $hasProduct && $product->variants ? $product->variants->sum('stock') > 0 : true;
+    @endphp
+    <x-slot:title>{{ $seoTitle }}</x-slot:title>
+    <x-slot:description>{{ $seoDescription }}</x-slot:description>
+    <x-slot:keywords>{{ $hasProduct ? $product->name . ', ' . ($product->category?->name ?? 'thời trang') . ', ' . $pageSiteName : $pageSiteName }}</x-slot:keywords>
+    <x-slot:canonical>{{ $seoCanonical }}</x-slot:canonical>
+    <x-slot:ogType>product</x-slot:ogType>
+    <x-slot:ogImage>{{ $seoImage }}</x-slot:ogImage>
+    @if ($hasProduct)
+        <x-slot:seo>
+            <script type="application/ld+json">
+                {
+                    "@@context": "https://schema.org",
+                    "@type": "Product",
+                    "name": @json($product->name),
+                    "description": @json($seoDescription),
+                    "image": [@json($seoImage)],
+                    "sku": @json($product->sku ?? (string) $product->id),
+                    "offers": {
+                        "@type": "Offer",
+                        "url": @json($seoCanonical),
+                        "priceCurrency": "VND",
+                        "price": @json($seoPrice),
+                        "availability": @json($inStock ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock')
+                    }
+                }
+            </script>
+        </x-slot:seo>
+    @endif
     <x-slot:head>
-
-        <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 
         <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..900;1,6..96,400..900&amp;family=Inter:wght@300;400;500;600&amp;display=swap" rel="stylesheet"/>
 
         <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
-
-        <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
-
-        <script id="tailwind-config">
-
-            tailwind.config = {
-
-            darkMode: "class",
-
-            theme: {
-
-                extend: {
-
-                "colors": {
-
-                    "surface-container-low": "#f6f3f2",
-
-                    "background": "#fcf9f8",
-
-                    "surface-container-high": "#eae7e7",
-
-                    "on-tertiary": "#ffffff",
-
-                    "primary-fixed": "#e5e2e1",
-
-                    "on-primary-fixed": "#1c1b1b",
-
-                    "secondary-container": "#e0e5cc",
-
-                    "primary": "#000000",
-
-                    "on-tertiary-container": "#848482",
-
-                    "inverse-on-surface": "#f3f0f0",
-
-                    "on-secondary-fixed-variant": "#444937",
-
-                    "on-error": "#ffffff",
-
-                    "surface-variant": "#e4e2e1",
-
-                    "on-primary-container": "#858383",
-
-                    "secondary": "#5c614d",
-
-                    "on-error-container": "#93000a",
-
-                    "tertiary": "#000000",
-
-                    "inverse-surface": "#303030",
-
-                    "tertiary-fixed-dim": "#c7c6c4",
-
-                    "on-surface-variant": "#444748",
-
-                    "outline-variant": "#c4c7c7",
-
-                    "on-primary-fixed-variant": "#474746",
-
-                    "error": "#ba1a1a",
-
-                    "error-container": "#ffdad6",
-
-                    "inverse-primary": "#c8c6c5",
-
-                    "primary-fixed-dim": "#c8c6c5",
-
-                    "secondary-fixed": "#e0e5cc",
-
-                    "surface": "#fcf9f8",
-
-                    "on-tertiary-fixed": "#1b1c1a",
-
-                    "tertiary-container": "#1b1c1a",
-
-                    "surface-dim": "#dcd9d9",
-
-                    "on-surface": "#1b1c1c",
-
-                    "on-background": "#1b1c1c",
-
-                    "surface-tint": "#5f5e5e",
-
-                    "surface-container": "#f0eded",
-
-                    "outline": "#747878",
-
-                    "on-secondary-container": "#626753",
-
-                    "surface-container-lowest": "#ffffff",
-
-                    "primary-container": "#1c1b1b",
-
-                    "secondary-fixed-dim": "#c4c9b1",
-
-                    "tertiary-fixed": "#e3e2df",
-
-                    "on-tertiary-fixed-variant": "#464745",
-
-                    "surface-bright": "#fcf9f8",
-
-                    "on-secondary": "#ffffff",
-
-                    "on-secondary-fixed": "#191d0e",
-
-                    "surface-container-highest": "#e4e2e1",
-
-                    "on-primary": "#ffffff"
-
-                },
-
-                "borderRadius": {
-
-                    "DEFAULT": "0.25rem",
-
-                    "lg": "0.5rem",
-
-                    "xl": "0.75rem",
-
-                    "full": "9999px"
-
-                },
-
-                "spacing": {
-
-                    "gutter": "2rem",
-
-                    "space-lg": "4rem",
-
-                    "space-xs": "0.5rem",
-
-                    "space-xl": "8rem",
-
-                    "space-sm": "1rem",
-
-                    "margin": "3rem",
-
-                    "space-md": "2rem"
-
-                },
-
-                "fontFamily": {
-
-                    "headline-xl": ["Bodoni Moda"],
-
-                    "headline-md": ["Bodoni Moda"],
-
-                    "headline-lg-mobile": ["Bodoni Moda"],
-
-                    "label-sm": ["Inter"],
-
-                    "label-md": ["Inter"],
-
-                    "body-lg": ["Inter"],
-
-                    "headline-sm": ["Bodoni Moda"],
-
-                    "headline-lg": ["Bodoni Moda"],
-
-                    "body-sm": ["Inter"],
-
-                    "body-md": ["Inter"]
-
-                },
-
-                "fontSize": {
-
-                    "headline-xl": ["56px", { "lineHeight": "64px", "letterSpacing": "-0.02em", "fontWeight": "400" }],
-
-                    "headline-md": ["28px", { "lineHeight": "36px", "fontWeight": "400" }],
-
-                    "headline-lg-mobile": ["32px", { "lineHeight": "40px", "fontWeight": "400" }],
-
-                    "label-sm": ["10px", { "lineHeight": "14px", "letterSpacing": "0.08em", "fontWeight": "500" }],
-
-                    "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "500" }],
-
-                    "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
-
-                    "headline-sm": ["20px", { "lineHeight": "28px", "fontWeight": "400" }],
-
-                    "headline-lg": ["40px", { "lineHeight": "48px", "letterSpacing": "-0.01em", "fontWeight": "400" }],
-
-                    "body-sm": ["12px", { "lineHeight": "18px", "fontWeight": "400" }],
-
-                    "body-md": ["14px", { "lineHeight": "22px", "fontWeight": "400" }]
-
-                }
-
-                }
-
-            }
-
-            }
-
-        </script>
     </x-slot:head>
     <x-slot:header>
         @include('components.user.components.header-user')
@@ -250,12 +97,38 @@
                 <h1 class="font-headline-lg text-headline-lg text-primary mb-space-xs">
                     {{ $product->name }}
                 </h1>
-                <p class="font-body-lg text-primary text-2xl font-light mb-space-md">
-                    {{  $product->base_price  }} VND
-                </p>
-                <p class="font-body-md text-on-surface-variant mb-space-md leading-relaxed">
-                    {{  $product->description  }}
-                </p>
+                <div class="flex items-baseline gap-3 mb-space-md">
+                    @if ($product->sale_price && $product->sale_price < $product->base_price)
+                        {{-- Giá khuyến mãi --}}
+                        <p class="font-body-lg text-2xl font-medium text-red-600">
+                            {{ number_format($product->sale_price, 0, ',', '.') }} VND
+                        </p>
+
+                        {{-- Giá gốc gạch ngang --}}
+                        <p class="font-body-md text-base font-light text-zinc-400 line-through">
+                            {{ number_format($product->base_price, 0, ',', '.') }} VND
+                        </p>
+
+                        {{-- Nhãn % giảm giá (bỏ nếu không cần) --}}
+                        @php
+                            $discountPercent = round((($product->base_price - $product->sale_price) / $product->base_price) * 100);
+                        @endphp
+                        <span class="px-2 py-0.5 text-xs font-medium bg-black text-white rounded-sm">
+                            -{{ $discountPercent }}%
+                        </span>
+                    @else
+                        {{-- Không có giá sale --}}
+                        <p class="font-body-lg text-primary text-2xl font-light">
+                            {{ number_format($product->base_price, 0, ',', '.') }} VND
+                        </p>
+                    @endif
+                </div>
+
+                @if ($product->short_description)
+                    <p class="font-body-md text-on-surface-variant mb-space-md leading-relaxed">
+                        {{ $product->short_description }}
+                    </p>
+                @endif
 
                 {{-- Chọn Màu --}}
                 <div class="mb-space-md">
@@ -314,14 +187,40 @@
 
                 {{-- Accordions --}}
                 <div class="border-t border-outline-variant/30 divide-y divide-outline-variant/30">
+                    @if ($product->description)
+                        <details class="py-space-sm group" open>
+                            <summary class="flex justify-between items-center w-full cursor-pointer list-none font-label-md text-label-md uppercase tracking-wider text-primary">
+                                <span>Mô tả chi tiết</span>
+                                <span class="material-symbols-outlined transition-transform duration-300 group-open:rotate-180">expand_more</span>
+                            </summary>
+                            <div class="mt-space-xs text-body-sm text-on-surface-variant leading-relaxed whitespace-pre-line">
+                                {{ $product->description }}
+                            </div>
+                        </details>
+                    @endif
+
                     <details class="py-space-sm group" open>
                         <summary class="flex justify-between items-center w-full cursor-pointer list-none font-label-md text-label-md uppercase tracking-wider text-primary">
-                            <span>Fabric &amp; Care Details</span>
+                            <span>Chất liệu &amp; Hướng dẫn bảo quản</span>
                             <span class="material-symbols-outlined transition-transform duration-300 group-open:rotate-180">expand_more</span>
                         </summary>
-                        <p class="mt-space-xs text-body-sm text-on-surface-variant leading-relaxed">
-                            null
-                        </p>
+                        <div class="mt-space-xs space-y-2 text-body-sm text-on-surface-variant leading-relaxed">
+                            @if ($product->material)
+                                <p><strong class="text-primary">Chất liệu:</strong> {{ $product->material }}</p>
+                            @endif
+                            @if ($product->fit)
+                                <p><strong class="text-primary">Phom dáng:</strong> {{ $product->fit }}</p>
+                            @endif
+                            @if ($product->style)
+                                <p><strong class="text-primary">Phong cách / Dịp mặc:</strong> {{ $product->style }}</p>
+                            @endif
+                            @if ($product->care_instructions)
+                                <p><strong class="text-primary">Bảo quản:</strong> {{ $product->care_instructions }}</p>
+                            @endif
+                            @if (!$product->material && !$product->fit && !$product->style && !$product->care_instructions)
+                                <p>Đang cập nhật thông tin chất liệu và hướng dẫn bảo quản.</p>
+                            @endif
+                        </div>
                     </details>
 
                     <details class="py-space-sm group">

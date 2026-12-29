@@ -11,6 +11,8 @@
     const form = document.getElementById('luxu-form');
     const input = document.getElementById('luxu-input');
     const micBtn = document.getElementById('luxu-btn');
+    const greetingBubble = document.getElementById('luxu-greeting');
+    const greetingCloseBtn = document.getElementById('luxu-greeting-close');
 
     const commandUrl = root.dataset.commandUrl;
     const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content || '';
@@ -18,11 +20,7 @@
     const STORAGE_HISTORY = 'luxu_chat_history_v1';
     const STORAGE_MIC = 'luxu_mic_enabled_v1';
     const STORAGE_OPEN = 'luxu_panel_open_v1';
-
-    const WAKE_PATTERNS = [
-        /\b(?:hello|helo|hê\s*lô|hêlô|alo|a\s*lô|xin\s*chào|chào|ơi|hey|hi)\s*(?:lu\s*[xsuùú]|lúc\s*[xsuùú]|lưu\s*xu|lục\s*xu|lô\s*xu|luxu|luxe|lux)\b/i,
-        /\b(?:luxu|luxe|lu\s*xu|lu\s*xù|lu\s*su|lúc\s*xu|lúc\s*xù|lưu\s*xu|lục\s*xu|lô\s*xu|lú\s*xù)\b/i,
-    ];
+    const GREETING_TEXT = 'Xin chào! Mình là Luxu — trợ lý mua sắm của bạn. Bạn muốn tìm sản phẩm gì hôm nay?';
 
     let history = [];
     let micEnabled = false;
@@ -30,10 +28,13 @@
     let isSpeaking = false;
     let isProcessing = false;
     let isAwake = false;
+    let hasGreeted = false;
+    let greetingDismissed = false;
     let commandBuffer = '';
     let silenceTimer = null;
     let recognition = null;
     const SILENCE_DELAY_MS = 2200;
+    const NO_SPEECH_TIMEOUT_MS = 5000;
 
     const siriLabelEl = root.querySelector('.luxu-siri-label');
 
@@ -48,6 +49,12 @@
         if (siriLabelEl && text !== undefined) {
             siriLabelEl.textContent = text;
         }
+    }
+
+    function syncGreetingBubble() {
+        if (!greetingBubble) return;
+        const isOpen = panel.classList.contains('is-open');
+        greetingBubble.classList.toggle('is-hidden', isOpen || greetingDismissed);
     }
 
     function saveHistory() {
@@ -70,6 +77,24 @@
         if (messagesEl) {
             messagesEl.scrollTop = messagesEl.scrollHeight;
         }
+    }
+
+    function getPageContext() {
+        const params = new URLSearchParams(window.location.search);
+        const productEl = document.querySelector('[data-product-id]');
+
+        return {
+            path: window.location.pathname,
+            query: window.location.search,
+            title: document.title,
+            search_keyword: params.get('name') || params.get('q') || null,
+            product_id: root.dataset.productId || productEl?.dataset.productId || null,
+            product_name:
+                root.dataset.productName ||
+                productEl?.dataset.productName ||
+                document.querySelector('h1')?.textContent?.trim() ||
+                null,
+        };
     }
 
     function appendMessageNode(role, text, products = [], actions = [], pendingOrder = null) {
@@ -158,16 +183,23 @@
 
     function addMessage(role, text, products = [], actions = [], pendingOrder = null) {
         appendMessageNode(role, text, products, actions, pendingOrder);
-        history.push({ role, text });
+        history.push({
+            role,
+            text,
+            products: Array.isArray(products) ? products : [],
+            actions: Array.isArray(actions) ? actions : [],
+        });
         saveHistory();
     }
 
     function renderInitialHistory() {
         messagesEl.innerHTML = '';
         if (history.length === 0) {
-            appendMessageNode('ai', 'Xin chào! Mình là Luxu — trợ lý mua sắm của bạn. Bạn muốn tìm sản phẩm gì hôm nay?');
+            appendMessageNode('ai', GREETING_TEXT);
         } else {
-            history.forEach((item) => appendMessageNode(item.role, item.text));
+            history.forEach((item) => {
+                appendMessageNode(item.role, item.text, item.products || [], item.actions || []);
+            });
         }
     }
 
@@ -175,6 +207,7 @@
         panel.classList.add('is-open');
         panel.setAttribute('aria-hidden', 'false');
         localStorage.setItem(STORAGE_OPEN, '1');
+        syncGreetingBubble();
         scrollBottom();
     }
 
@@ -182,6 +215,7 @@
         panel.classList.remove('is-open');
         panel.setAttribute('aria-hidden', 'true');
         localStorage.setItem(STORAGE_OPEN, '0');
+        syncGreetingBubble();
     }
 
     function speakText(text) {
@@ -201,7 +235,7 @@
         const finish = () => {
             isSpeaking = false;
             if (micEnabled) {
-                setState('is-listening', 'Đang nghe... Hãy nói "Hello Luxu"');
+                setState('', 'Đang chờ "Xin chào bot"...');
                 startRecognition();
             } else {
                 setState('', 'Sẵn sàng hỗ trợ bạn.');
@@ -232,7 +266,10 @@
                     'Accept': 'application/json',
                     'X-CSRF-TOKEN': csrfToken,
                 },
-                body: JSON.stringify({ message: text }),
+                body: JSON.stringify({
+                    message: text,
+                    context: getPageContext(),
+                }),
             });
 
             const data = await response.json();
@@ -247,6 +284,7 @@
 
             isProcessing = false;
             if (data?.redirect_url) {
+                localStorage.setItem(STORAGE_OPEN, '0');
                 setState('is-speaking', reply);
                 setTimeout(() => {
                     window.location.href = data.redirect_url;
@@ -266,22 +304,80 @@
         }
     }
 
+    function normalizeWord(str) {
+        return String(str || '')
+            .toLowerCase()
+            .normalize('NFD')
+            .replace(/[\u0300-\u036f]/g, '')
+            .replace(/đ/g, 'd')
+            .replace(/[^a-z0-9]/g, '');
+    }
+
     function extractAfterWakeWord(transcript) {
-        for (const pattern of WAKE_PATTERNS) {
-            const match = transcript.match(pattern);
-            if (match) {
-                const after = transcript.slice(match.index + match[0].length).replace(/^[,\s.:-]+/, '').trim();
-                return { matched: true, command: after };
+        const tokens = transcript.trim().split(/\s+/);
+        const norm = tokens.map(normalizeWord);
+
+        const firstPart = new Set(['xin', 'sinh', 'tin']);
+        const secondPart = new Set(['chao', 'trao']);
+        const thirdPart = new Set(['bot', 'post', 'boss', 'box', 'bop']);
+
+        for (let i = 0; i < norm.length; i++) {
+            if (
+                i + 2 < norm.length &&
+                firstPart.has(norm[i]) &&
+                secondPart.has(norm[i + 1]) &&
+                thirdPart.has(norm[i + 2])
+            ) {
+                const command = tokens.slice(i + 3).join(' ').replace(/^[,\s.:-]+/, '').trim();
+                return { matched: true, command };
+            }
+            if (i + 1 < norm.length && norm[i] === 'xinchao' && thirdPart.has(norm[i + 1])) {
+                const command = tokens.slice(i + 2).join(' ').replace(/^[,\s.:-]+/, '').trim();
+                return { matched: true, command };
             }
         }
+
         return { matched: false, command: '' };
+    }
+
+    function turnOffMic(statusText = 'Đã tắt micro.') {
+        clearTimeout(silenceTimer);
+        micEnabled = false;
+        isAwake = false;
+        commandBuffer = '';
+        localStorage.setItem(STORAGE_MIC, '0');
+        stopRecognition();
+        if ('speechSynthesis' in window) {
+            window.speechSynthesis.cancel();
+            isSpeaking = false;
+        }
+        setState('', statusText);
+    }
+
+    function scheduleSendBuffer() {
+        clearTimeout(silenceTimer);
+        const hasSpeech = commandBuffer.trim().length > 0;
+        const delay = hasSpeech ? SILENCE_DELAY_MS : NO_SPEECH_TIMEOUT_MS;
+
+        silenceTimer = setTimeout(() => {
+            const cmd = commandBuffer.trim();
+            commandBuffer = '';
+            isAwake = false;
+            if (cmd) {
+                sendCommand(cmd);
+            } else {
+                turnOffMic('Không có giọng nói trong 5 giây, đã tắt micro.');
+            }
+        }, delay);
     }
 
     function initRecognition() {
         const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
         if (!SpeechRecognition) {
-            micBtn.title = 'Trình duyệt không hỗ trợ nhận diện giọng nói';
-            micBtn.disabled = true;
+            if (micBtn) {
+                micBtn.title = 'Trình duyệt không hỗ trợ nhận diện giọng nói';
+                micBtn.disabled = true;
+            }
             return null;
         }
 
@@ -293,23 +389,9 @@
         rec.onstart = () => {
             isRecognizing = true;
             if (!isAwake && !isSpeaking && !isProcessing) {
-                setState('is-listening', 'Đang nghe... Hãy nói "Hello Luxu"');
+                setState('', 'Đang chờ "Xin chào bot"...');
             }
         };
-
-        function scheduleSendBuffer() {
-            clearTimeout(silenceTimer);
-            silenceTimer = setTimeout(() => {
-                const cmd = commandBuffer.trim();
-                commandBuffer = '';
-                isAwake = false;
-                if (cmd) {
-                    sendCommand(cmd);
-                } else {
-                    setState('', 'Đang chờ "Hello Luxu"...');
-                }
-            }, SILENCE_DELAY_MS);
-        }
 
         rec.onresult = (event) => {
             if (isSpeaking || isProcessing) return;
@@ -326,12 +408,16 @@
                 if (matched) {
                     isAwake = true;
                     commandBuffer = command;
+                    openPanel();
                     setState('is-listening', command ? `Đang nghe: "${command}"` : 'Luxu đang nghe bạn...');
                     scheduleSendBuffer();
                 }
             } else {
-                commandBuffer = fullTranscript;
-                setState('is-listening', `Đang nghe: "${commandBuffer}"`);
+                const { matched, command } = extractAfterWakeWord(fullTranscript);
+                commandBuffer = matched ? command : fullTranscript;
+                if (commandBuffer) {
+                    setState('is-listening', `Đang nghe: "${commandBuffer}"`);
+                }
                 scheduleSendBuffer();
             }
         };
@@ -339,26 +425,38 @@
         rec.onend = () => {
             isRecognizing = false;
             if (micEnabled && !isSpeaking) {
-                setTimeout(() => startRecognition(), 300);
+                setTimeout(() => startRecognition(), 500);
             }
         };
 
         rec.onerror = (event) => {
             const err = event?.error || 'unknown';
-            console.warn('[Luxu] Speech error:', err);
+
+            if (err === 'no-speech' || err === 'aborted') {
+                if (err === 'no-speech' && micEnabled && !isSpeaking && !isAwake) {
+                    setState('', 'Đang chờ "Xin chào bot"...');
+                }
+                return;
+            }
+
             if (err === 'not-allowed' || err === 'service-not-allowed') {
                 micEnabled = false;
                 localStorage.setItem(STORAGE_MIC, '0');
                 setState('', 'Trình duyệt chặn micro. Hãy cho phép quyền micro rồi bấm nút mic.');
-            } else if (err === 'no-speech') {
-                if (micEnabled && !isSpeaking && !isAwake) {
-                    setState('', 'Đang chờ "Hello Luxu"...');
-                }
-            } else if (err === 'audio-capture') {
-                setState('', 'Không tìm thấy micro trên thiết bị.');
-            } else if (err === 'network') {
-                setState('', 'Lỗi mạng khi nhận diện giọng nói.');
+                return;
             }
+
+            if (err === 'audio-capture') {
+                setState('', 'Không tìm thấy micro trên thiết bị.');
+                return;
+            }
+
+            if (err === 'network') {
+                setState('', 'Lỗi mạng khi nhận diện giọng nói.');
+                return;
+            }
+
+            console.warn('[Luxu] Speech error:', err);
         };
 
         return rec;
@@ -372,10 +470,13 @@
     }
 
     function stopRecognition() {
+        clearTimeout(silenceTimer);
+        isAwake = false;
+        commandBuffer = '';
         if (!recognition) return;
         isRecognizing = false;
         try {
-            recognition.stop();
+            recognition.abort();
         } catch (e) {}
     }
 
@@ -385,13 +486,33 @@
             closePanel();
         } else {
             openPanel();
+            if (!hasGreeted && history.length === 0) {
+                hasGreeted = true;
+                speakText(GREETING_TEXT);
+            }
         }
+    });
+
+    greetingBubble?.addEventListener('click', (e) => {
+        if (e.target === greetingCloseBtn) return;
+        openPanel();
+        if (!hasGreeted && history.length === 0) {
+            hasGreeted = true;
+            speakText(GREETING_TEXT);
+        }
+    });
+
+    greetingCloseBtn?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        greetingDismissed = true;
+        syncGreetingBubble();
     });
 
     closeBtn?.addEventListener('click', closePanel);
 
     clearBtn?.addEventListener('click', () => {
         history = [];
+        hasGreeted = false;
         saveHistory();
         renderInitialHistory();
     });
@@ -401,15 +522,19 @@
         sendCommand(input.value);
     });
 
+    // Bấm nút mic: nói lệnh trực tiếp ngay; bấm lại khi đang nghe -> tắt hẳn micro
     micBtn?.addEventListener('click', async () => {
         if (!recognition) {
             recognition = initRecognition();
             if (!recognition) return;
         }
-        micEnabled = !micEnabled;
-        localStorage.setItem(STORAGE_MIC, micEnabled ? '1' : '0');
 
-        if (micEnabled) {
+        if (isAwake) {
+            turnOffMic('Đã tắt micro.');
+            return;
+        }
+
+        if (!micEnabled) {
             if (navigator.mediaDevices?.getUserMedia) {
                 try {
                     const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
@@ -421,13 +546,21 @@
                     return;
                 }
             }
-            setState('is-listening', 'Đang nghe... Hãy nói "Hello Luxu"');
-            startRecognition();
-        } else {
-            stopRecognition();
-            if ('speechSynthesis' in window) window.speechSynthesis.cancel();
-            setState('', 'Đã tắt micro.');
+            micEnabled = true;
+            localStorage.setItem(STORAGE_MIC, '1');
         }
+
+        if ('speechSynthesis' in window) {
+            window.speechSynthesis.cancel();
+            isSpeaking = false;
+        }
+
+        openPanel();
+        isAwake = true;
+        commandBuffer = '';
+        setState('is-listening', 'Luxu đang nghe bạn nói...');
+        startRecognition();
+        scheduleSendBuffer();
     });
 
     // Init
@@ -436,6 +569,8 @@
 
     if (localStorage.getItem(STORAGE_OPEN) === '1') {
         openPanel();
+    } else {
+        syncGreetingBubble();
     }
 
     recognition = initRecognition();
@@ -444,14 +579,15 @@
         micEnabled = true;
         startRecognition();
 
-        // Trình duyệt yêu cầu 1 thao tác chạm đầu tiên mới cho dùng mic tự động
         const unlockMic = () => {
             if (micEnabled && !isSpeaking) startRecognition();
             document.removeEventListener('click', unlockMic);
             document.removeEventListener('touchstart', unlockMic);
+            document.removeEventListener('keydown', unlockMic);
         };
         document.addEventListener('click', unlockMic, { once: true });
         document.addEventListener('touchstart', unlockMic, { once: true });
+        document.addEventListener('keydown', unlockMic, { once: true });
     } else {
         micEnabled = false;
     }

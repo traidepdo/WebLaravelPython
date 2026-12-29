@@ -19,49 +19,137 @@
         50% { transform: scale(1.18); opacity: 0.45; }
     }
 
+    @keyframes luxu-bounce {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-6px); }
+    }
+
+    @keyframes luxu-bubble-float {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-4px); }
+    }
+
     .luxu-fab {
         position: fixed;
-        right: 20px;
-        bottom: 20px;
-        z-index: 60;
-        width: 58px;
-        height: 58px;
-        border-radius: 9999px;
-        border: none;
+        right: 16px;
+        bottom: 16px;
+        z-index: 9999;
+        width: 100px;
+        height: 100px;
+        border-radius: 50%;
+        overflow: hidden;
+        isolation: isolate;
+        background: transparent;
         cursor: pointer;
-        color: #fff;
-        background: conic-gradient(from 180deg, #38bdf8, #818cf8, #c084fc, #f472b6, #38bdf8);
-        animation: luxu-glow-pulse 3s ease-in-out infinite;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        transition: transform 0.2s ease;
+        transition: transform 0.25s ease, filter 0.25s ease;
     }
 
     .luxu-fab:hover {
-        transform: scale(1.06);
+        transform: scale(1.08);
     }
 
-    .luxu-fab-inner {
-        width: 48px;
-        height: 48px;
-        border-radius: 9999px;
+    .luxu-mascot-frame {
+        position: absolute;
+        left: -95px;
+        top: -28px;
+        width: 1200px;
+        height: 750px;
+        transform-origin: top left;
+        transform: scale(0.14);
+        border: none;
+        pointer-events: none !important;
+        z-index: 1;
+        display: block;
+    }
+
+    .luxu-mascot-hit {
+        position: absolute;
+        inset: 0;
+        z-index: 10;
+        background: transparent;
+        cursor: pointer;
+    }
+
+    /* Bong bóng chào khi chưa mở khung chat */
+    .luxu-greeting-bubble {
+        position: fixed;
+        right: 22px;
+        bottom: 124px;
+        z-index: 9998;
+        max-width: 230px;
+        padding: 10px 30px 10px 14px;
+        border-radius: 16px 16px 4px 16px;
         background: #09090b;
+        color: #ffffff;
+        font-size: 12.5px;
+        line-height: 1.4;
+        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+        cursor: pointer;
+        animation: luxu-bubble-float 3s ease-in-out infinite;
+        transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    .luxu-greeting-bubble::after {
+        content: '';
+        position: absolute;
+        right: 22px;
+        bottom: -6px;
+        width: 12px;
+        height: 12px;
+        background: #09090b;
+        transform: rotate(45deg);
+    }
+
+    .luxu-greeting-close {
+        position: absolute;
+        top: 6px;
+        right: 8px;
+        width: 18px;
+        height: 18px;
+        border: none;
+        background: transparent;
+        color: #a1a1aa;
+        font-size: 13px;
+        cursor: pointer;
         display: flex;
         align-items: center;
         justify-content: center;
-        font-size: 18px;
+    }
+
+    .luxu-greeting-close:hover {
+        color: #ffffff;
+    }
+
+    .luxu-greeting-bubble.is-hidden {
+        opacity: 0;
+        pointer-events: none;
+        transform: translateY(8px);
+    }
+
+    /* Hiệu ứng linh vật đồng bộ trạng thái */
+    #luxu-root.is-listening .luxu-fab {
+        filter: drop-shadow(0 0 14px rgba(59, 130, 246, 0.9));
+        transform: scale(1.06);
+    }
+
+    #luxu-root.is-processing .luxu-fab {
+        filter: drop-shadow(0 0 14px rgba(168, 85, 247, 0.9));
+    }
+
+    #luxu-root.is-speaking .luxu-fab {
+        filter: drop-shadow(0 0 16px rgba(16, 185, 129, 0.9));
+        animation: luxu-bounce 0.9s ease-in-out infinite;
     }
 
     .luxu-panel {
         position: fixed;
         right: 20px;
-        bottom: 88px;
-        z-index: 60;
+        bottom: 124px;
+        z-index: 9999;
         width: 370px;
         max-width: calc(100vw - 24px);
         height: 520px;
-        max-height: calc(100vh - 110px);
+        max-height: calc(100vh - 140px);
         background: #ffffff;
         border: 1px solid #e4e4e7;
         border-radius: 20px;
@@ -301,7 +389,7 @@
         left: 50%;
         bottom: 24px;
         transform: translateX(-50%) translateY(24px) scale(0.92);
-        z-index: 65;
+        z-index: 9999;
         width: min(440px, calc(100vw - 32px));
         padding: 12px 18px 10px;
         border-radius: 9999px;
@@ -367,18 +455,20 @@
 
     @media (max-width: 480px) {
         .luxu-fab {
-            right: 14px;
-            bottom: 14px;
-            width: 52px;
-            height: 52px;
+            right: 12px;
+            bottom: 12px;
+            width: 78px;
+            height: 78px;
         }
-        .luxu-fab-inner {
-            width: 42px;
-            height: 42px;
+        .luxu-greeting-bubble {
+            right: 14px;
+            bottom: 98px;
+            max-width: 200px;
+            font-size: 12px;
         }
         .luxu-panel {
             right: 12px;
-            bottom: 76px;
+            bottom: 98px;
             width: calc(100vw - 24px);
             height: 68vh;
         }
@@ -422,10 +512,10 @@
         <div id="luxu-status" class="luxu-status-bar">Sẵn sàng hỗ trợ bạn.</div>
 
         <form id="luxu-form" class="luxu-input-bar" autocomplete="off">
-            <button type="button" id="luxu-btn" class="luxu-icon-btn" title="Bật / tắt micro (Hello Luxu)">
+            <button type="button" id="luxu-btn" class="luxu-icon-btn" title="Bật / tắt micro (Xin chào bot)">
                 <i class="fa-solid fa-microphone text-sm"></i>
             </button>
-            <input type="text" id="luxu-input" class="luxu-input" placeholder="Nhập câu hỏi hoặc nói 'Hello Luxu'...">
+            <input type="text" id="luxu-input" class="luxu-input" placeholder="Nhập câu hỏi hoặc nói 'Xin chào bot'...">
             <button type="submit" id="luxu-send" class="luxu-icon-btn luxu-send-btn" title="Gửi">
                 <i class="fa-solid fa-paper-plane text-xs"></i>
             </button>
@@ -462,12 +552,69 @@
         <span class="luxu-siri-label">Luxu đang lắng nghe...</span>
     </div>
 
-    {{-- Nút tròn nổi góc dưới phải --}}
-    <button type="button" id="luxu-fab" class="luxu-fab" title="Mở trợ lý Luxu" aria-label="Mở trợ lý AI Luxu">
-        <span class="luxu-fab-inner">
-            <i class="fa-solid fa-wand-magic-sparkles"></i>
-        </span>
-    </button>
+    {{-- Bong bóng chào khi chưa mở khung chat --}}
+    <div id="luxu-greeting" class="luxu-greeting-bubble">
+        Xin chào! Cần Luxu tìm đồ giúp không? 👋
+        <button type="button" id="luxu-greeting-close" class="luxu-greeting-close" title="Ẩn">&times;</button>
+    </div>
+
+    {{-- Linh vật AI 3D góc dưới phải (Lazy load) --}}
+    <div id="luxu-fab" class="luxu-fab" role="button" tabindex="0" title="Mở trợ lý Luxu" aria-label="Mở trợ lý AI Luxu">
+        <div id="luxu-fab-placeholder"
+             class="w-12 h-12 rounded-full bg-black text-white flex items-center justify-center shadow-lg">
+            <i class="fa-solid fa-wand-magic-sparkles text-lg"></i>
+        </div>
+        <span class="luxu-mascot-hit"></span>
+    </div>
 </div>
 
-<script src="{{ asset('js/voice-agent.js') }}"></script>
+<script>
+    (() => {
+        const fab = document.getElementById('luxu-fab');
+        const placeholder = document.getElementById('luxu-fab-placeholder');
+        if (!fab) return;
+
+        let splineLoaded = false;
+
+        function loadSplineMascot() {
+            if (splineLoaded) return;
+            splineLoaded = true;
+
+            const script = document.createElement('script');
+            script.type = 'module';
+            script.src = 'https://cdn.spline.design/@splinetool/viewer@2.0.259/build/spline-viewer.js';
+            script.onload = () => {
+                const viewer = document.createElement('spline-viewer');
+                viewer.setAttribute('url', 'https://prod.spline.design/5uh2DKqmHlMgPZNP/scene.splinecode');
+                viewer.setAttribute('events-target', 'global');
+                viewer.setAttribute('loading-anim-type', 'none');
+                viewer.className = 'luxu-mascot-frame';
+
+                fab.insertBefore(viewer, fab.firstChild);
+
+                setTimeout(() => {
+                    placeholder?.remove();
+                }, 1200);
+            };
+            document.head.appendChild(script);
+        }
+
+        const scheduleIdleLoad = () => {
+            if ('requestIdleCallback' in window) {
+                window.requestIdleCallback(loadSplineMascot, { timeout: 2000 });
+            } else {
+                setTimeout(loadSplineMascot, 2000);
+            }
+        };
+
+        if (document.readyState === 'complete') {
+            scheduleIdleLoad();
+        } else {
+            window.addEventListener('load', scheduleIdleLoad, { once: true });
+        }
+
+        fab.addEventListener('mouseenter', loadSplineMascot, { once: true });
+        fab.addEventListener('touchstart', loadSplineMascot, { once: true, passive: true });
+    })();
+</script>
+<script src="{{ asset('js/voice-agent.js') }}" defer></script>

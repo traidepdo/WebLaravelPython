@@ -17,6 +17,10 @@ class HomeController extends Controller
 
         $productTrend = Product::query()->with(['primaryimage'])->orderByDesc('id')->take(4)->get();
 
-        return view('index', compact('homeCollections' ,'productTrend'));
+        $wishlistIds = auth()->check()
+            ? auth()->user()->wishlists()->pluck('product_id')->all()
+            : [];
+
+        return view('index', compact('homeCollections', 'productTrend', 'wishlistIds'));
     }
 }

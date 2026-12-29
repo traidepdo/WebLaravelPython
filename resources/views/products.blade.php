@@ -1,93 +1,49 @@
 <x-app-layout>
+    @php
+        $pageSiteName = config('app.name', 'LUXE');
+        $activeCategory = request('category');
+        $activeCollection = request('collection');
+        $activeQuery = request('name', request('q'));
+
+        if ($activeQuery) {
+            $seoTitle = 'Tìm kiếm "' . $activeQuery . '" | ' . $pageSiteName;
+            $seoDescription = 'Kết quả tìm kiếm sản phẩm cho từ khoá "' . $activeQuery . '" tại ' . $pageSiteName . '. Thiết kế tối giản cao cấp, giao hàng toàn quốc.';
+        } elseif ($activeCategory) {
+            $seoTitle = 'Danh mục ' . ucfirst(str_replace('-', ' ', $activeCategory)) . ' | ' . $pageSiteName;
+            $seoDescription = 'Khám phá các sản phẩm thuộc danh mục ' . ucfirst(str_replace('-', ' ', $activeCategory)) . ' tại ' . $pageSiteName . '.';
+        } elseif ($activeCollection) {
+            $seoTitle = 'Bộ sưu tập ' . ucfirst(str_replace('-', ' ', $activeCollection)) . ' | ' . $pageSiteName;
+            $seoDescription = 'Khám phá bộ sưu tập ' . ucfirst(str_replace('-', ' ', $activeCollection)) . ' mới nhất tại ' . $pageSiteName . '.';
+        } else {
+            $seoTitle = 'Tất cả sản phẩm | ' . $pageSiteName;
+            $seoDescription = 'Khám phá toàn bộ sản phẩm thời trang tối giản cao cấp tại ' . $pageSiteName . ': áo dài, ready-to-wear, outerwear, phụ kiện và các bộ sưu tập mới nhất.';
+        }
+    @endphp
+    <x-slot:title>{{ $seoTitle }}</x-slot:title>
+    <x-slot:description>{{ $seoDescription }}</x-slot:description>
+    <x-slot:keywords>{{ $pageSiteName }}, sản phẩm thời trang, thời trang cao cấp, mua sắm online, ready-to-wear, outerwear</x-slot:keywords>
+    <x-slot:canonical>{{ url()->current() }}</x-slot:canonical>
+    <x-slot:robots>{{ $activeQuery ? 'noindex, follow' : 'index, follow' }}</x-slot:robots>
+    <x-slot:seo>
+        <script type="application/ld+json">
+            {
+                "@@context": "https://schema.org",
+                "@type": "CollectionPage",
+                "name": @json($seoTitle),
+                "description": @json($seoDescription),
+                "url": @json(url()->current())
+            }
+        </script>
+    </x-slot:seo>
     <x-slot:head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
         <link
             href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..900;1,6..96,400..900&amp;family=Inter:wght@300;400;500;600&amp;display=swap"
             rel="stylesheet" />
         <link
             href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
             rel="stylesheet" />
-        <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-        <script id="tailwind-config">
-            tailwind.config = {
-                darkMode: "class",
-                theme: {
-                    extend: {
-                        "colors": {
-                            "surface-container-low": "#f6f3f2",
-                            "background": "#fcf9f8",
-                            "surface-container-high": "#eae7e7",
-                            "on-tertiary": "#ffffff",
-                            "primary-fixed": "#e5e2e1",
-                            "on-primary-fixed": "#1c1b1b",
-                            "secondary-container": "#e0e5cc",
-                            "primary": "#000000",
-                            "on-tertiary-container": "#848482",
-                            "inverse-on-surface": "#f3f0f0",
-                            "on-secondary-fixed-variant": "#444937",
-                            "on-error": "#ffffff",
-                            "surface-variant": "#e4e2e1",
-                            "on-primary-container": "#858383",
-                            "secondary": "#5c614d",
-                            "on-error-container": "#93000a",
-                            "tertiary": "#000000",
-                            "inverse-surface": "#303030",
-                            "tertiary-fixed-dim": "#c7c6c4",
-                            "on-surface-variant": "#444748",
-                            "outline-variant": "#c4c7c7",
-                            "on-primary-fixed-variant": "#474746",
-                            "error": "#ba1a1a",
-                            "error-container": "#ffdad6",
-                            "inverse-primary": "#c8c6c5",
-                            "primary-fixed-dim": "#c8c6c5",
-                            "secondary-fixed": "#e0e5cc",
-                            "surface": "#fcf9f8",
-                            "on-tertiary-fixed": "#1b1c1a",
-                            "tertiary-container": "#1b1c1a",
-                            "surface-dim": "#dcd9d9",
-                            "on-surface": "#1b1c1c",
-                            "on-background": "#1b1c1c",
-                            "surface-tint": "#5f5e5e",
-                            "surface-container": "#f0eded",
-                            "outline": "#747878",
-                            "on-secondary-container": "#626753",
-                            "surface-container-lowest": "#ffffff",
-                            "primary-container": "#1c1b1b",
-                            "secondary-fixed-dim": "#c4c9b1",
-                            "tertiary-fixed": "#e3e2df",
-                            "on-tertiary-fixed-variant": "#464745",
-                            "surface-bright": "#fcf9f8",
-                            "on-secondary": "#ffffff",
-                            "on-secondary-fixed": "#191d0e",
-                            "surface-container-highest": "#e4e2e1",
-                            "on-primary": "#ffffff"
-                        },
-                        "borderRadius": { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" },
-                        "spacing": {
-                            "gutter": "2rem", "space-lg": "4rem", "space-xs": "0.5rem", "space-xl": "8rem",
-                            "space-sm": "1rem", "margin": "3rem", "space-md": "2rem"
-                        },
-                        "fontFamily": {
-                            "headline-xl": ["Bodoni Moda"], "headline-md": ["Bodoni Moda"],
-                            "headline-lg-mobile": ["Bodoni Moda"], "label-sm": ["Inter"], "label-md": ["Inter"],
-                            "body-lg": ["Inter"], "headline-sm": ["Bodoni Moda"], "headline-lg": ["Bodoni Moda"],
-                            "body-sm": ["Inter"], "body-md": ["Inter"]
-                        },
-                        "fontSize": {
-                            "headline-xl": ["56px", { "lineHeight": "64px", "letterSpacing": "-0.02em", "fontWeight": "400" }],
-                            "headline-md": ["28px", { "lineHeight": "36px", "fontWeight": "400" }],
-                            "headline-lg-mobile": ["32px", { "lineHeight": "40px", "fontWeight": "400" }],
-                            "label-sm": ["10px", { "lineHeight": "14px", "letterSpacing": "0.08em", "fontWeight": "500" }],
-                            "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "500" }],
-                            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
-                            "headline-sm": ["20px", { "lineHeight": "28px", "fontWeight": "400" }],
-                            "headline-lg": ["40px", { "lineHeight": "48px", "letterSpacing": "-0.01em", "fontWeight": "400" }],
-                            "body-sm": ["12px", { "lineHeight": "18px", "fontWeight": "400" }],
-                            "body-md": ["14px", { "lineHeight": "22px", "fontWeight": "400" }]
-                        }
-                    }
-                }
-            }
-        </script>
     </x-slot:head>
 
     <x-slot:header>
@@ -526,10 +482,11 @@
             }
         }
 
-        const productUrl = '/products/' + product.id;
+        const productUrl = '/product/' + product.slug;
         const productName = escapeHtml(product.name);
-        const subtitle = escapeHtml(buildProductSubtitle(product));
-        const priceText = formatPrice(getProductPrice(product));
+        const basePrice = Number(product.base_price ?? 0);
+        const salePrice = product.sale_price !== null && product.sale_price !== undefined ? Number(product.sale_price) : null;
+        const hasSale = salePrice !== null && salePrice > 0 && salePrice < basePrice;
 
         let hoverImageHtml = '';
         if (hoverImageUrl) {
@@ -539,26 +496,37 @@
             `;
         }
 
-        let priceHtml = '';
-        if (priceText !== '') {
-            priceHtml = `<span class="font-body-md font-medium text-primary shrink-0">${priceText}</span>`;
-        }
+        const saleBadgeHtml = hasSale
+            ? `<span class="absolute top-3 left-3 z-10 px-2 py-0.5 bg-error text-on-error text-[10px] font-medium uppercase tracking-wider">Sale</span>`
+            : '';
+
+        const priceHtml = hasSale
+            ? `<div class="flex items-center gap-2 text-body-sm">
+                   <span class="font-medium text-error">${salePrice.toLocaleString('vi-VN')} VND</span>
+                   <span class="text-on-surface-variant line-through">${basePrice.toLocaleString('vi-VN')} VND</span>
+               </div>`
+            : `<span class="text-body-sm text-on-surface-variant">${basePrice.toLocaleString('vi-VN')} VND</span>`;
 
         return `
-            <div class="group flex flex-col">
-                <div class="relative w-full aspect-[3/4] bg-surface-container overflow-hidden mb-space-xs">
-                    <a href="${productUrl}" class="absolute inset-0 block">
+            <div class="group relative flex flex-col" data-product-card="${product.id}">
+                <div class="aspect-[3/4] bg-surface-container-low mb-3 relative overflow-hidden">
+                    <a href="${productUrl}" class="block w-full h-full">
                         <div class="absolute inset-0 bg-cover bg-center transition-transform duration-500 group-hover:scale-105"
                              style="background-image: url('${mainImageUrl}')"></div>
                         ${hoverImageHtml}
                     </a>
 
-                    <button type="button" data-fav
-                            class="absolute top-3 right-3 p-2 bg-surface/80 backdrop-blur-sm opacity-0 group-hover:opacity-100 transition-opacity text-primary hover:bg-surface">
-                        <span class="material-symbols-outlined text-sm">favorite</span>
+                    ${saleBadgeHtml}
+
+                    <button type="button"
+                            class="btn-toggle-wishlist absolute top-3 right-3 z-10 cursor-pointer w-8 h-8 rounded-full bg-white/90 hover:bg-white shadow-sm flex items-center justify-center transition-transform active:scale-90"
+                            data-product-id="${product.id}"
+                            data-wishlisted="0"
+                            title="Thêm vào yêu thích">
+                        <span class="material-symbols-outlined text-[18px] text-primary" style="font-variation-settings: 'FILL' 0;">favorite</span>
                     </button>
 
-                    <div class="absolute bottom-3 inset-x-3 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                    <div class="absolute bottom-3 inset-x-3 opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-10">
                         <a href="${productUrl}"
                            class="block w-full bg-primary text-on-primary py-2.5 font-label-md uppercase tracking-wider text-center hover:bg-surface hover:text-primary transition-colors border border-primary">
                             Quick Add
@@ -566,15 +534,10 @@
                     </div>
                 </div>
 
-                <div class="flex justify-between items-start gap-2">
-                    <div class="min-w-0">
-                        <a href="${productUrl}">
-                            <h3 class="font-headline-sm text-headline-sm text-primary truncate hover:underline underline-offset-4">${productName}</h3>
-                        </a>
-                        <p class="font-body-sm text-on-surface-variant truncate">${subtitle}</p>
-                    </div>
+                <a href="${productUrl}" class="block">
+                    <h4 class="font-body-lg text-primary mb-1 truncate">${productName}</h4>
                     ${priceHtml}
-                </div>
+                </a>
             </div>
         `;
     }

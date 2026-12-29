@@ -13,13 +13,25 @@ class CartController extends Controller
         $cart = $request->session()->get('cart', []);
 
         if (!empty($cart)) {
-            $stocks = ProductVariant::whereIn('id', array_keys($cart))
-                ->pluck('stock', 'id');
+            $variants = ProductVariant::with('product')
+                ->whereIn('id', array_keys($cart))
+                ->get()
+                ->keyBy('id');
 
             foreach ($cart as $key => &$item) {
-                $item['stock'] = (int) ($stocks[$key] ?? 0);
+                $variant = $variants->get((int) $key);
+                $item['stock'] = (int) ($variant?->stock ?? 0);
+                if ($variant) {
+                    $basePrice = $variant->price !== null
+                        ? (float) $variant->price
+                        : (float) ($variant->product?->base_price ?? 0);
+                    $effectivePrice = $variant->effective_price;
+                    $item['base_price'] = $basePrice;
+                    $item['price'] = $effectivePrice;
+                }
             }
             unset($item);
+            $request->session()->put('cart', $cart);
         }
 
         $subtotal = 0;
@@ -72,13 +84,17 @@ class CartController extends Controller
             $totalItems += $item['quantity'];
         }
 
+        $basePrice = (float) ($cart[$key]['base_price'] ?? $cart[$key]['price']);
+
         return response()->json([
-            'message'     => 'Đã cập nhật số lượng.',
-            'quantity'    => $cart[$key]['quantity'],
-            'item_total'  => $cart[$key]['price'] * $cart[$key]['quantity'],
-            'stock'       => $variant->stock,
-            'subtotal'    => $subtotal,
-            'total_items' => $totalItems,
+            'message'         => 'Đã cập nhật số lượng.',
+            'quantity'        => $cart[$key]['quantity'],
+            'item_total'      => $cart[$key]['price'] * $cart[$key]['quantity'],
+            'item_base_total' => $basePrice * $cart[$key]['quantity'],
+            'has_sale'        => $basePrice > (float) $cart[$key]['price'],
+            'stock'           => $variant->stock,
+            'subtotal'        => $subtotal,
+            'total_items'     => $totalItems,
         ]);
     }
 

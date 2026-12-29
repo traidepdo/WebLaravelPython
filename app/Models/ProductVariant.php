@@ -37,4 +37,18 @@ class ProductVariant extends Model
     public function imagevaraiant(): HasOne{
         return $this->hasOne(ProductImage::class,'product_variant_id');
     }
+
+    public function getEffectivePriceAttribute(): float
+    {
+        $base = $this->price !== null
+            ? (float) $this->price
+            : (float) ($this->product?->base_price ?? 0);
+
+        $sale = $this->product?->sale_price;
+        if ($sale !== null && (float) $sale > 0 && (float) $sale < $base) {
+            return (float) $sale;
+        }
+
+        return $base;
+    }
 }
