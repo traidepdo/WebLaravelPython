@@ -10,6 +10,7 @@ use App\Http\Controllers\User\AddressController as UserAddressController;
 use App\Http\Controllers\User\OrderController as UserOrderController;
 use App\Http\Controllers\User\ProfileController as ProfileProfileController;
 use App\Http\Controllers\User\WishlistController as UserWishlistController;
+use App\Http\Controllers\Admin\AdminAuthController;
 use App\Http\Controllers\CollectionController as CollectionController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\HomeController;
@@ -26,6 +27,17 @@ Route::get('/dashboard', function () {
 })->middleware(['auth', 'verified'])->name('dashboard');
 
 Route::view('/about', 'about')->name('about');
+
+Route::prefix('admin')->name('admin.')->group(function () {
+    Route::middleware('guest')->group(function () {
+        Route::get('/login', [AdminAuthController::class, 'showLoginForm'])->name('login');
+        Route::post('/login', [AdminAuthController::class, 'login'])->middleware('throttle:5,1')->name('login.post');
+    });
+
+    Route::post('/logout', [AdminAuthController::class, 'logout'])
+        ->middleware('auth')
+        ->name('logout');
+});
 
 Route::prefix('admin')
 ->name('admin.')
@@ -87,6 +99,16 @@ Route::view('/products', 'products')->name('view-products');
 
 // API lấy dữ liệu (gọi vào controller)
 Route::get('/api/products', [UserProductController::class, 'index'])->name('products.index');
+Route::get('/api/search-index', function () {
+    $items = cache()->remember('luxe_search_index', now()->addHours(6), function () {
+        return \App\Models\Product::query()
+            ->where('is_active', true)
+            ->orderBy('name')
+            ->get(['name', 'slug']);
+    });
+
+    return response()->json($items);
+})->name('search.index');
 Route::get('/categories',  [CategoiesController::class,'index'])->name('category');
 Route::get('/product/{slug}', [UserProductController::class,'getProductSlug'])->name('get-product-by-slug');
 Route::middleware(['auth'])

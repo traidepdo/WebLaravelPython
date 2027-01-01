@@ -79,4 +79,15 @@ class Product extends Model
         return $this->hasMany(Review::class, 'product_id');
     }
 
+    protected static function booted(): void
+    {
+        $clearSearchIndex = static function (): void {
+            cache()->forget('luxe_search_index');
+        };
+
+        static::created($clearSearchIndex);
+        static::updated($clearSearchIndex);
+        static::deleted($clearSearchIndex);
+    }
+
 }

@@ -6,6 +6,7 @@ use App\Models\Categories;
 use App\Models\Product;
 use App\Models\ProductVariant;
 use App\Models\Review;
+use App\Services\RagService;
 use Illuminate\Http\Request;
 use Illuminate\Session\Store;
 use Illuminate\Support\Str;
@@ -250,6 +251,15 @@ class ProductController extends Controller
         
 
         // 5. Trả về JSON đồng bộ với api.js ở Frontend
+        try {
+            app(RagService::class)->indexProduct($product);
+        } catch (\Throwable $e) {
+            logger()->warning('Auto index product failed on store', [
+                'product_id' => $product->id,
+                'message' => $e->getMessage(),
+            ]);
+        }
+
         return response()->json([
             'success' => true,
             'message' => 'Thêm sản phẩm thành công!',
@@ -262,6 +272,7 @@ class ProductController extends Controller
         $product = Product::findOrFail($id);
         $imagePath[] = $product->images->pluck('image_path');
         $product->delete();
+        app(RagService::class)->removeProductIndex((int) $product->id);
         if(!empty($imagePath)) {
             Storage::disk('public')->delete($imagePath);
         }
@@ -485,6 +496,17 @@ public function update(Request $request, string $id)
         });
         if(!empty($imageDelete)){
             Storage::disk('public')->delete($imageDelete);
+        }
+        try {
+            $updatedProduct = Product::with('category:id,name')->find($id);
+            if ($updatedProduct) {
+                app(RagService::class)->indexProduct($updatedProduct);
+            }
+        } catch (\Throwable $e) {
+            logger()->warning('Auto index product failed on update', [
+                'product_id' => $id,
+                'message' => $e->getMessage(),
+            ]);
         }
         return Response([
             'success' => true,

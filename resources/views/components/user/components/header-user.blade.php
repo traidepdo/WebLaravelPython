@@ -210,6 +210,8 @@
                     class="ml-3 text-on-surface-variant hover:text-primary dark:hover:text-inverse-primary transition-colors">
                     <span class="material-symbols-outlined">close</span>
                 </button>
+                <div id="search-suggestions"
+                     class="hidden absolute left-0 right-0 top-full mt-2 bg-surface-container-lowest border border-outline-variant/30 rounded shadow-lg py-1 z-50"></div>
             </form>
 
             <!-- Gợi ý tìm kiếm nhanh chuẩn phong cách LUXE -->
@@ -242,8 +244,118 @@
         const dropdown = document.getElementById('search-dropdown');
         const backdrop = document.getElementById('search-backdrop');
         const input = document.getElementById('search-input');
+        const searchForm = document.getElementById('search-form');
+        const suggestionsEl = document.getElementById('search-suggestions');
 
         if (!openBtn || !dropdown || !backdrop) return;
+
+        // Client-side search index cache (sessionStorage)
+        const SEARCH_CACHE_KEY = 'luxe_search_index';
+        let searchIndex = null;
+        let isFetchingIndex = false;
+
+        async function loadSearchIndexOnce() {
+            if (searchIndex !== null || isFetchingIndex) return;
+
+            try {
+                const cached = sessionStorage.getItem(SEARCH_CACHE_KEY);
+                if (cached) {
+                    const parsed = JSON.parse(cached);
+                    if (Array.isArray(parsed)) {
+                        searchIndex = parsed;
+                        return;
+                    }
+                }
+            } catch (e) {}
+
+            isFetchingIndex = true;
+            try {
+                const res = await fetch("{{ route('search.index') }}", {
+                    headers: { 'Accept': 'application/json' }
+                });
+                if (res.ok) {
+                    const data = await res.json();
+                    if (Array.isArray(data)) {
+                        searchIndex = data;
+                        try {
+                            sessionStorage.setItem(SEARCH_CACHE_KEY, JSON.stringify(data));
+                        } catch (e) {}
+                    }
+                }
+            } finally {
+                isFetchingIndex = false;
+            }
+        }
+
+        function normalizeText(str) {
+            return String(str || '')
+                .normalize('NFD')
+                .replace(/[\u0300-\u036f]/g, '')
+                .replace(/đ/g, 'd')
+                .replace(/Đ/g, 'D')
+                .toLowerCase()
+                .trim();
+        }
+
+        function hideSuggestions() {
+            suggestionsEl?.classList.add('hidden');
+        }
+
+        function renderSuggestions(keyword) {
+            if (!suggestionsEl || !searchIndex) return;
+            const q = normalizeText(keyword);
+            if (!q) {
+                suggestionsEl.innerHTML = '';
+                hideSuggestions();
+                return;
+            }
+
+            const matches = searchIndex
+                .filter((item) => normalizeText(item.name).includes(q))
+                .slice(0, 6);
+
+            suggestionsEl.innerHTML = '';
+            if (matches.length === 0) {
+                hideSuggestions();
+                return;
+            }
+
+            matches.forEach((item) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'w-full text-left px-4 py-2.5 text-body-sm text-on-surface hover:bg-surface-container-low hover:text-primary transition-colors';
+                btn.textContent = item.name;
+                btn.addEventListener('click', () => {
+                    input.value = item.name;
+                    hideSuggestions();
+                    searchForm?.submit();
+                });
+                suggestionsEl.appendChild(btn);
+            });
+
+            suggestionsEl.classList.remove('hidden');
+        }
+
+        input?.addEventListener('focus', async () => {
+            await loadSearchIndexOnce();
+            if (input.value.trim()) {
+                renderSuggestions(input.value);
+            }
+        });
+
+        input?.addEventListener('input', () => {
+            if (searchIndex === null) {
+                loadSearchIndexOnce().then(() => renderSuggestions(input.value));
+            } else {
+                renderSuggestions(input.value);
+            }
+        });
+
+        document.addEventListener('click', (e) => {
+            if (suggestionsEl && !searchForm?.contains(e.target)) {
+                hideSuggestions();
+            }
+        });
 
         function openSearch() {
             dropdown.classList.remove('scale-y-0', 'opacity-0', 'pointer-events-none');

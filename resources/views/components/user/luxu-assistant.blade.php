@@ -558,63 +558,123 @@
         <button type="button" id="luxu-greeting-close" class="luxu-greeting-close" title="Ẩn">&times;</button>
     </div>
 
-    {{-- Linh vật AI 3D góc dưới phải (Lazy load) --}}
+    {{-- Linh vật AI dạng quả cầu kính iridescent (nhẹ, không dùng WebGL/Spline) --}}
+    <style>
+        @keyframes luxu-ring-rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        @keyframes luxu-float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-4px); }
+        }
+        #luxu-fab {
+            border-radius: 9999px !important;
+            overflow: visible !important;
+            background: transparent !important;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .luxu-glass-btn {
+            position: relative;
+            width: 58px;
+            height: 58px;
+            border-radius: 9999px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            padding: 2.5px;
+            animation: luxu-float 3.6s ease-in-out infinite;
+            box-shadow:
+                0 10px 28px rgba(0, 0, 0, 0.28),
+                0 0 22px rgba(129, 140, 248, 0.35);
+            transition: box-shadow 0.25s ease;
+        }
+        .luxu-glass-btn::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: 9999px;
+            background: conic-gradient(from 0deg, #38bdf8, #818cf8, #c084fc, #f472b6, #38bdf8);
+            animation: luxu-ring-rotate 4s linear infinite;
+            z-index: 0;
+        }
+        .luxu-glass-btn:hover {
+            box-shadow:
+                0 14px 32px rgba(0, 0, 0, 0.32),
+                0 0 30px rgba(56, 189, 248, 0.55),
+                0 0 42px rgba(236, 72, 153, 0.35);
+        }
+        .luxu-glass-btn:hover::before {
+            animation-duration: 1.6s;
+        }
+        .luxu-glass-btn:active {
+            transform: scale(0.94);
+        }
+        .luxu-glass-core {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            height: 100%;
+            border-radius: 9999px;
+            background: radial-gradient(circle at 32% 24%, #27272a 0%, #09090b 65%, #000000 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            box-shadow: inset 0 2px 6px rgba(255, 255, 255, 0.22), inset 0 -6px 12px rgba(129, 140, 248, 0.22);
+        }
+        .luxu-glass-core::before {
+            content: '';
+            position: absolute;
+            top: 4px;
+            left: 10px;
+            width: 24px;
+            height: 12px;
+            border-radius: 9999px;
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.45), rgba(255, 255, 255, 0));
+            transform: rotate(-22deg);
+            pointer-events: none;
+        }
+        .luxu-glass-svg {
+            width: 26px;
+            height: 26px;
+            filter: drop-shadow(0 0 6px rgba(192, 132, 252, 0.65));
+            transition: transform 0.25s ease;
+        }
+        .luxu-glass-btn:hover .luxu-glass-svg {
+            transform: rotate(12deg) scale(1.08);
+        }
+        #luxu-root.is-listening .luxu-glass-btn {
+            background: linear-gradient(135deg, #f87171, #ef4444, #fb7185);
+            box-shadow: 0 0 0 5px rgba(239, 68, 68, 0.22), 0 0 28px rgba(239, 68, 68, 0.55);
+        }
+        #luxu-root.is-speaking .luxu-glass-btn {
+            transform: scale(1.08);
+            box-shadow: 0 0 0 4px rgba(168, 85, 247, 0.22), 0 0 32px rgba(168, 85, 247, 0.6);
+        }
+    </style>
+
     <div id="luxu-fab" class="luxu-fab" role="button" tabindex="0" title="Mở trợ lý Luxu" aria-label="Mở trợ lý AI Luxu">
-        <div id="luxu-fab-placeholder"
-             class="w-12 h-12 rounded-full bg-black text-white flex items-center justify-center shadow-lg">
-            <i class="fa-solid fa-wand-magic-sparkles text-lg"></i>
+        <div class="luxu-glass-btn" aria-hidden="true">
+            <div class="luxu-glass-core">
+                <svg class="luxu-glass-svg" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <linearGradient id="luxuSparkGrad" x1="0" y1="0" x2="24" y2="24" gradientUnits="userSpaceOnUse">
+                            <stop offset="0%" stop-color="#38bdf8"/>
+                            <stop offset="50%" stop-color="#e879f9"/>
+                            <stop offset="100%" stop-color="#f472b6"/>
+                        </linearGradient>
+                    </defs>
+                    <path d="M12 2L14.4 8.6L21 11L14.4 13.4L12 20L9.6 13.4L3 11L9.6 8.6L12 2Z" fill="url(#luxuSparkGrad)"/>
+                    <path d="M19 3L19.8 5.2L22 6L19.8 6.8L19 9L18.2 6.8L16 6L18.2 5.2L19 3Z" fill="#ffffff" opacity="0.9"/>
+                </svg>
+            </div>
         </div>
         <span class="luxu-mascot-hit"></span>
     </div>
 </div>
 
-<script>
-    (() => {
-        const fab = document.getElementById('luxu-fab');
-        const placeholder = document.getElementById('luxu-fab-placeholder');
-        if (!fab) return;
-
-        let splineLoaded = false;
-
-        function loadSplineMascot() {
-            if (splineLoaded) return;
-            splineLoaded = true;
-
-            const script = document.createElement('script');
-            script.type = 'module';
-            script.src = 'https://cdn.spline.design/@splinetool/viewer@2.0.259/build/spline-viewer.js';
-            script.onload = () => {
-                const viewer = document.createElement('spline-viewer');
-                viewer.setAttribute('url', 'https://prod.spline.design/5uh2DKqmHlMgPZNP/scene.splinecode');
-                viewer.setAttribute('events-target', 'global');
-                viewer.setAttribute('loading-anim-type', 'none');
-                viewer.className = 'luxu-mascot-frame';
-
-                fab.insertBefore(viewer, fab.firstChild);
-
-                setTimeout(() => {
-                    placeholder?.remove();
-                }, 1200);
-            };
-            document.head.appendChild(script);
-        }
-
-        const scheduleIdleLoad = () => {
-            if ('requestIdleCallback' in window) {
-                window.requestIdleCallback(loadSplineMascot, { timeout: 2000 });
-            } else {
-                setTimeout(loadSplineMascot, 2000);
-            }
-        };
-
-        if (document.readyState === 'complete') {
-            scheduleIdleLoad();
-        } else {
-            window.addEventListener('load', scheduleIdleLoad, { once: true });
-        }
-
-        fab.addEventListener('mouseenter', loadSplineMascot, { once: true });
-        fab.addEventListener('touchstart', loadSplineMascot, { once: true, passive: true });
-    })();
-</script>
 <script src="{{ asset('js/voice-agent.js') }}" defer></script>

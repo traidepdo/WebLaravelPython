@@ -16,7 +16,7 @@ class AuthenticatedSessionController extends Controller
      */
     public function create(): View
     {
-        return view('auth.login');
+        return view('login');
     }
 
     /**
@@ -27,10 +27,8 @@ class AuthenticatedSessionController extends Controller
         $request->authenticate();
 
         $request->session()->regenerate();
-        if ($request->user()->hasRole('admin')){
-            return redirect()->intended(route('admin.index', absolute:false));
-        }
-        return redirect()->intended(route('dashboard', absolute: false));
+
+        return redirect()->intended('/');
     }
 
     /**
