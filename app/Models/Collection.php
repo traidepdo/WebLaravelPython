@@ -23,6 +23,9 @@ class Collection extends Model
         'is_active',
         'show_on_home',
         'template',
+        'builder_html',
+        'builder_css',
+        'builder_project',
     ];
 
     protected $casts = [

@@ -19,6 +19,9 @@ use App\Http\Controllers\InventoryController as InventoryController;
 use App\Http\Controllers\ReviewController as AdminReviewController;
 use App\Http\Controllers\UserController as AdminUserController;
 use App\Http\Controllers\VoiceAgentController;
+use App\Http\Controllers\CollectionBuilderController;
+use App\Http\Controllers\User\CollectionController as UserCollectionController;
+
 
 Route::get('/', [HomeController::class,'index'])->name('home');
 
@@ -27,7 +30,8 @@ Route::get('/dashboard', function () {
 })->middleware(['auth', 'verified'])->name('dashboard');
 
 Route::view('/about', 'about')->name('about');
-
+Route::get('/collections/{slug}', [UserCollectionController::class, 'show'])
+    ->name('collections.show');
 Route::prefix('admin')->name('admin.')->group(function () {
     Route::middleware('guest')->group(function () {
         Route::get('/login', [AdminAuthController::class, 'showLoginForm'])->name('login');
@@ -86,7 +90,18 @@ Route::prefix('admin')
     Route::get('/users', [AdminUserController::class, 'index'])->name('users.index');
     Route::patch('/users/{user}/roles', [AdminUserController::class, 'updateRoles'])->name('users.update-roles');
     Route::delete('/users/{user}', [AdminUserController::class, 'destroy'])->name('users.destroy');
-});
+
+    // Collection Builder routes
+    Route::get('/collections/{collection}/builder', [CollectionBuilderController::class, 'edit'])
+        ->name('collections.builder');
+    Route::post('/collections/{collection}/builder', [CollectionBuilderController::class, 'save'])
+        ->name('collections.builder.save');
+    Route::post('/collections/{collection}/builder/products', [CollectionBuilderController::class, 'attachProduct'])
+        ->name('collections.builder.attach-product');
+    Route::post('/builder/upload', [CollectionBuilderController::class, 'uploadImage'])
+        ->name('builder.upload');
+
+    });
 
 // Route::middleware('auth')->group(function () {
 //     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');

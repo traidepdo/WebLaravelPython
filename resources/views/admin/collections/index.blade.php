@@ -74,6 +74,11 @@
                                 @endif
                             </td>
                             <td class="px-5 py-3.5 text-right space-x-1.5 whitespace-nowrap">
+                                <a href="{{ route('admin.collections.builder', $collection) }}"
+                                   class="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium border border-purple-200 bg-purple-50 text-purple-700 rounded-lg hover:bg-purple-100 transition-colors">
+                                    <i class="fa-solid fa-wand-magic-sparkles"></i>
+                                    <span>Thiết kế trang</span>
+                                </a>
                                 <a href="{{ route('admin.collections.preview', $collection) }}"
                                    target="_blank"
                                    class="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium border border-zinc-200 rounded-lg text-zinc-700 hover:bg-zinc-100 transition-colors">
